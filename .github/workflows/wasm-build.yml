@@ -14,8 +14,8 @@ jobs:
           targets: wasm32-unknown-unknown
       - name: Install wasm-pack
         run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
-      - name: cargo update winit
-        run: cargo update -p winit
+      - name: remove lock to regenerate features
+        run: rm -f Cargo.lock
       - name: cargo check (wasm32)
         env:
           RUSTFLAGS: '--cfg getrandom_backend="wasm_js"'
