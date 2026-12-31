@@ -47,6 +47,7 @@ pub mod handoff;
 pub mod handshake_gate;
 pub mod hub;
 pub mod import;
+#[cfg(not(target_arch = "wasm32"))]
 mod io_pool;
 pub mod lids;
 mod lifts;
@@ -84,6 +85,7 @@ use horizon_protocol::{
     GAME_VERSION, PROTOCOL_VERSION, crypto::uuid_string, packets::configuration::ClientInformation,
     text::translatable,
 };
+#[cfg(not(target_arch = "wasm32"))]
 pub use io_pool::wait_for_disconnects;
 use std::{
     collections::{HashMap, HashSet},

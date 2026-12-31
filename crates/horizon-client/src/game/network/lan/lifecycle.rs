@@ -292,8 +292,11 @@ impl Game<'_> {
         let until = std::time::Instant::now() + std::time::Duration::from_millis(100);
         loop {
             drop(host.hub.lan.poll());
+            #[cfg(not(target_arch = "wasm32"))]
             let sent =
                 horizon_client::lan::wait_for_disconnects(std::time::Duration::from_millis(1));
+            #[cfg(target_arch = "wasm32")]
+            let sent = true;
             if sent || std::time::Instant::now() >= until {
                 break;
             }
