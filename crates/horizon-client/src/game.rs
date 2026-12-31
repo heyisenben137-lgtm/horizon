@@ -2404,6 +2404,7 @@ struct Game<'a> {
     serving_flags: Option<Arc<integrated::Flags>>,
     /// The dedicated server's run in flight, for a worker's panic to stop and
     /// save it (game/interface/dedicated/mod.rs, `EmergencyStop`).
+    #[cfg(not(target_arch = "wasm32"))]
     emergency_save: Option<std::sync::Arc<dedicated::EmergencyStop>>,
     /// The open world is shared behind an invite code (game/network/friends.rs).
     #[cfg(feature = "friends")]

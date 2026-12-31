@@ -24,6 +24,7 @@ use horizon_client::{
     text::Text,
 };
 use horizon_core::nbt::{JavaString, Tag};
+#[cfg(not(target_arch = "wasm32"))]
 use horizon_perf_format::v1::{StopReason, Trigger};
 use horizon_protocol::text::translatable;
 use mod_api::PermissionLevel;
@@ -541,6 +542,7 @@ pub(in crate::game) struct ServerState {
     /// The perf clock's zero: the tick loop's start.
     perf_epoch: Instant,
     /// The Horizon switches a capture records.
+    #[cfg(not(target_arch = "wasm32"))]
     horizon: horizon_perf_format::v1::HorizonOptions,
     /// View and simulation distance, and the player limit, for the report.
     view: (u32, u32),

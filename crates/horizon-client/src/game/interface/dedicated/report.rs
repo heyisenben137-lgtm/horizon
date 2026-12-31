@@ -16,6 +16,7 @@ use horizon_client::server_perf::{
 use horizon_client::{spans, streaming::job_stats};
 pub(in crate::game) use horizon_gameplay::dedicated::report::LOOSE_ENTITIES;
 pub(super) use horizon_gameplay::dedicated::report::{Command, MAX_SECONDS, parse, parse_trace};
+#[cfg(not(target_arch = "wasm32"))]
 use horizon_perf_format::{
     files,
     v1::{GpuMode, HorizonOptions, Start, StopReason, Trigger},
