@@ -45,8 +45,6 @@ rayon = "1.10"
 horizon-world = { path = "../horizon-world" }
 horizon-protocol = { path = "../horizon-protocol" }
 socket2 = { version = "0.6.7", features = ["all"] }
-# server.properties, eula.txt and the user lists, shared with horizon-server.
-horizon-server-files = { path = "../horizon-server-files" }
 # The JDK's clock, for the LAN host's random seed (lan/mod.rs).
 horizon-java-properties = { path = "../horizon-java-properties" }
 # The control endpoint's token (control.rs), as horizon-server's and the relay's.
@@ -109,6 +107,8 @@ mio = { version = "1.2.4", features = ["os-poll", "net"] }
 horizon-client-debug = { path = "../horizon-client-debug" }
 # Performance captures and health recording: pulls rustix/errno via build deps, gated out on wasm32.
 horizon-client-perf = { path = "../horizon-client-perf" }
+# server.properties, eula.txt and the user lists, shared with horizon-server (pulled rustls→ring).
+horizon-server-files = { path = "../horizon-server-files" }
 # The .hzperf capture format and writer (docs/perf-platform.md): pulls rustix/errno via build deps,
 # gated out on wasm32.
 horizon-perf-format = { path = "../horizon-perf-format" }
