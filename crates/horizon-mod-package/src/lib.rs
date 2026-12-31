@@ -123,6 +123,9 @@ pub use manifest::{Capability, Manifest, Package, find};
 #[cfg(target_arch = "wasm32")]
 pub mod content {
     pub static DYE_COLORS: &[&str] = &[];
+    pub struct FluidLook;
+    pub struct FluidModel;
+    pub fn namespaced_id(_id: &str) -> bool { false }
 }
 #[cfg(target_arch = "wasm32")]
 pub mod enabled {
@@ -180,3 +183,5 @@ pub mod holder {
 }
 #[cfg(target_arch = "wasm32")]
 pub mod runtime_leases {}
+#[cfg(target_arch = "wasm32")]
+pub mod mod_list {}
