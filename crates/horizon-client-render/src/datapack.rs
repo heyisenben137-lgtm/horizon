@@ -3,6 +3,7 @@
 //! line continuation), function tags and predicates.
 use crate::resource_source::ResourceSource;
 mod slot_sources;
+#[cfg(not(target_arch = "wasm32"))]
 use crate::zip::Zip;
 use std::{
     collections::BTreeMap,
