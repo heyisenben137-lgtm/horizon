@@ -383,6 +383,7 @@ impl Game<'_> {
         {
             if event.state == ElementState::Pressed {
                 self.physical_keys.insert(key);
+                #[cfg(not(target_arch = "wasm32"))]
                 horizon_client::keybinds::learn_layout(event);
             } else if self.physical_keys.remove(&key)
                 && locked
