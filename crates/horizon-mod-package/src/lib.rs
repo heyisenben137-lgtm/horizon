@@ -130,7 +130,6 @@ pub mod enabled {
     impl EnabledMods {
         pub fn read(_root: &std::path::Path) -> Result<Self, String> { Ok(Self) }
     }
-}
     pub const MARKER: &str = "";
 }
 #[cfg(target_arch = "wasm32")]
