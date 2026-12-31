@@ -30,12 +30,13 @@ pub mod layouts;
 pub mod local_control;
 #[cfg(feature = "runtime-process")]
 pub mod locks;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod manifest;
 pub mod mixins_tool;
 pub mod mod_list;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod modpack;
-#[cfg(feature = "runtime-process")]
+#[cfg(all(feature = "runtime-process", not(target_arch = "wasm32")))]
 pub mod output;
 pub mod packages;
 pub mod runtime;
