@@ -4,6 +4,7 @@
 
 use std::sync::OnceLock;
 
+#[cfg(not(target_arch = "wasm32"))]
 pub use horizon_hdr::vulkan_interop::{
     PickAdapterFn, VulkanDeviceHandles, VulkanGranted, VulkanTextureHandle, device_handles,
     granted_extensions, texture_handle,

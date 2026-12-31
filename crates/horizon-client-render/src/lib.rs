@@ -172,6 +172,7 @@ pub mod world;
 #[cfg(test)]
 mod world_cardinal_tests;
 pub mod worldborder;
+#[cfg(not(target_arch = "wasm32"))]
 pub use horizon_assets::zip;
 pub use horizon_client_core::Result;
 pub use horizon_client_core::block_entity_nbt;
