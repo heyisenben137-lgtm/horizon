@@ -7,7 +7,7 @@ rust-version.workspace = true
 description = "Splitscreen's window layouts and Setup map: where each player's view goes, without a window or a Game"
 
 [target.'cfg(all(not(target_os = "ios"), not(target_arch = "wasm32")))'.dependencies]
-winit = "0.30.13"
+winit = { version = "0.30.13", default-features = false }
 
 [target.'cfg(all(target_arch = "wasm32", not(target_os = "ios")))'.dependencies]
 # wasm32: disable default features to avoid pulling Linux-only x11/wayland (calloop/errno).
