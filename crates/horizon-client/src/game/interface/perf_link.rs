@@ -1,4 +1,6 @@
 //! `profile` against the server this window is connected to (docs/perf-platform.md §4.2): the request over `horizon:perf`, its answer, and the warnings a refusal leaves in the client's capture.
+//! Not available on wasm32: `horizon-perf-format` pulls `prost-build`/`tempfile`/`rustix`, which have no wasm32 backend.
+#![cfg(not(target_arch = "wasm32"))]
 use super::Game;
 use super::profile_capture::{reply_text, reports_dir, shown};
 use crate::Result;

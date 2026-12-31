@@ -1085,8 +1085,10 @@ impl Verdict {
         if !horizon_client::spans::enabled() {
             return;
         }
+        #[cfg(not(target_arch = "wasm32"))]
         horizon_perf_format::counter("mob_islands.ticks", &[("verdict", self.label())]).add(1);
         if census.ticking > 0 {
+            #[cfg(not(target_arch = "wasm32"))]
             for (name, value) in [
                 ("mob_islands.ticking", census.ticking),
                 ("mob_islands.islands", census.islands),

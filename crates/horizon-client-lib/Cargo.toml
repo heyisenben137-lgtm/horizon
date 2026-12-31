@@ -39,8 +39,8 @@ horizon-simd = { path = "../horizon-simd" }
 # The server thread ahead of the workers (MinecraftServer.spin's Thread.setPriority).
 horizon-optifine = { path = "../horizon-optifine" }
 horizon-threads = { path = "../horizon-threads" }
-# The .hzperf capture format and writer (docs/perf-platform.md).
-horizon-perf-format = { path = "../horizon-perf-format" }
+# The .hzperf capture format and writer (docs/perf-platform.md): pulls rustix/errno via build deps,
+# gated out on wasm32.
 # One pool of helper threads for the server tick's parallel phases (`parallel.rs`): threads made
 # once, not for every phase of every tick.
 rayon = "1.10"
@@ -107,6 +107,9 @@ cap-std = "3"
 cap-fs-ext = "3"
 # The network threads of a server's players: epoll, kqueue or Windows' AFD (lan/io_pool.rs).
 mio = { version = "1.2.4", features = ["os-poll", "net"] }
+# The .hzperf capture format and writer (docs/perf-platform.md): pulls rustix/errno via build deps,
+# gated out on wasm32.
+horizon-perf-format = { path = "../horizon-perf-format" }
 
 [target.'cfg(not(target_os = "ios"))'.dependencies]
 winit = { version = "0.30.13", default-features = false, features = ["rwh_06"] }

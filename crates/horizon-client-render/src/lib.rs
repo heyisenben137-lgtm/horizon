@@ -116,7 +116,9 @@ pub mod paged_maps;
 pub mod par;
 pub mod particles;
 #[cfg(target_os = "linux")]
+#[cfg(not(target_arch = "wasm32"))]
 pub mod perf_capture;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod perf_gpu;
 pub mod poi_sections;
 pub mod polytone_post;

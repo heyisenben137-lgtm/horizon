@@ -161,8 +161,10 @@ pub(super) struct Profile {
     /// Whether the server's capture belongs to a window capture, whose stop ends it.
     pub(super) server_joined: bool,
     /// The window capture's file, held open for the server's part until it has all arrived.
+    #[cfg(not(target_arch = "wasm32"))]
     pub(super) server_sink: Option<super::perf_link::Sink>,
     /// The server's file while it arrives.
+    #[cfg(not(target_arch = "wasm32"))]
     pub(super) incoming: Option<super::perf_link::Incoming>,
 }
 

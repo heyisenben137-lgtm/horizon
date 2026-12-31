@@ -1286,6 +1286,7 @@ pub(super) fn compute_hiz_supported(adapter: &wgpu::Adapter, device: &wgpu::Devi
 /// Count completed compute tests, including probes. A capture can divide the change
 /// in hidden indices by the change in readbacks even when several arrive together.
 /// Register once so that the render thread need not lock the registry per readback.
+#[cfg(not(target_arch = "wasm32"))]
 fn record_hiz(hidden: u64, total: u64) {
     use horizon_perf_format::{Counter, counter};
     use std::sync::LazyLock;
@@ -1725,6 +1726,7 @@ impl Cull {
                 self.hidden = (counts, share);
                 self.gated = worth(share, r.total);
                 if self.depth_test == DepthTest::Compute {
+                    #[cfg(not(target_arch = "wasm32"))]
                     record_hiz(hidden, r.total);
                 }
             }

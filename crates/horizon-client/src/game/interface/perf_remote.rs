@@ -5,6 +5,7 @@ use super::profile_capture::{reports_dir, shown};
 use horizon_client::perf_net::{
     CHANNEL, Held, OPERATOR_LEVEL, Outgoing, Refusal, Reply, Request, Verdict, Wanted, judge,
 };
+#[cfg(not(target_arch = "wasm32"))]
 use horizon_perf_format::v1::{StopReason, Trigger};
 use horizon_protocol::packets::{configuration::CustomPayload, play};
 use std::fs::File;

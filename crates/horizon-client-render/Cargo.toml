@@ -80,6 +80,9 @@ winit = { version = "0.30.13", default-features = false, features = ["rwh_06"] }
 horizon-hdr = { path = "../horizon-hdr" }
 # HTTPS to the Minecraft services (online-mode session join).
 ureq = { version = "2", default-features = false, features = ["tls"] }
+# The .hzperf capture format and writer (docs/perf-platform.md): pulls rustix/errno via build deps,
+# gated out on wasm32.
+horizon-perf-format = { path = "../horizon-perf-format" }
 
 [target.'cfg(all(target_arch = "wasm32", not(target_os = "ios")))'.dependencies]
 # wasm32: disable default features to avoid pulling Linux-only x11/wayland (calloop/errno).
