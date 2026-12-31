@@ -121,7 +121,16 @@ pub use manifest::{Capability, Manifest, Package, find};
 
 // wasm32 stubs
 #[cfg(target_arch = "wasm32")]
+pub mod content {
+    pub static DYE_COLORS: &[&str] = &[];
+}
+#[cfg(target_arch = "wasm32")]
 pub mod enabled {
+    pub struct EnabledMods;
+    impl EnabledMods {
+        pub fn read(_root: &std::path::Path) -> Result<Self, String> { Ok(Self) }
+    }
+}
     pub const MARKER: &str = "";
 }
 #[cfg(target_arch = "wasm32")]
