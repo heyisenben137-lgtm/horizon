@@ -41,6 +41,7 @@ pub use presence::{
     SharePresence, latest_presence, send_offline_presence, set_presence_status, set_share_presence,
     tick, try_update_presence,
 };
+#[cfg(not(target_arch = "wasm32"))]
 use service::Service;
 use std::sync::{Arc, Mutex, OnceLock};
 

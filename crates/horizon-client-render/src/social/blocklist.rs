@@ -10,6 +10,7 @@
 //! noted where it happens: vanilla's `isBlockedPlayer` fetches lazily on the
 //! calling thread, which would stall the game; here a due refresh is kicked
 //! onto a thread instead and the caller keeps the last answer.
+#[cfg(not(target_arch = "wasm32"))]
 use crate::auth;
 use std::{
     collections::HashSet,
