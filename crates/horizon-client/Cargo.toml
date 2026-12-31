@@ -95,6 +95,10 @@ sdl3 = { version = "0.23.0", default-features = false, features = ["build-from-s
 # The DualSense's rumble, adaptive triggers and lights, and an Xbox One pad's impulse triggers,
 # over HID (gilrs only reads them).
 horizon-dualsense = { path = "../horizon-dualsense", optional = true }
+# getrandom 0.2 (transitive via ring/rustls) needs the "js" feature on wasm32.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.2", features = ["js"] }
+
 # HTTPS to the Minecraft services (online-mode session join).
 # Not available on wasm32 (blocking TCP/TLS): gated out, sources using them are cfg-guarded.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
