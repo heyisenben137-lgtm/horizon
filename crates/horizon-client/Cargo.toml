@@ -40,6 +40,8 @@ horizon-core = { path = "../horizon-core" }
 horizon-optifine = { path = "../horizon-optifine" }
 # The server thread ahead of the workers (MinecraftServer.spin's Thread.setPriority).
 horizon-threads = { path = "../horizon-threads" }
+# horizon-perf-format pulls rustix/errno via build deps; not needed on wasm32.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 horizon-perf-format = { path = "../horizon-perf-format" }
 horizon-world = { path = "../horizon-world" }
 horizon-protocol = { path = "../horizon-protocol" }
