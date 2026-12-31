@@ -1486,7 +1486,10 @@ impl Facts {
                 self.side,
                 names(&self.capabilities)
             ),
+            #[cfg(not(target_arch = "wasm32"))]
             Kind::Modpack => format!("its {} isn't what the index lists", modpack::MANIFEST),
+            #[cfg(target_arch = "wasm32")]
+            Kind::Modpack => String::new(),
             Kind::Shader => format!(
                 "its {} ({} {}, shader API {}) isn't what the index lists",
                 horizon_shader_api::MANIFEST,
@@ -1560,6 +1563,9 @@ pub fn inspect(kind: &Kind, path: &Path) -> Result<Facts, String> {
                 ..Facts::default()
             })
         }
+        #[cfg(target_arch = "wasm32")]
+        Kind::Modpack => Ok(Facts::default()),
+        #[cfg(not(target_arch = "wasm32"))]
         Kind::Modpack => {
             let m = Modpack::read(path)?.manifest;
             Ok(Facts {
