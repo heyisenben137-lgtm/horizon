@@ -1,9 +1,11 @@
 //! Scheduling hints for the game's threads and its allocator: the few OS calls
 //! that the other crates, which forbid unsafe code, can't make themselves.
 
+#[cfg(not(target_arch = "wasm32"))]
 pub mod alloc_count;
 #[cfg(feature = "test-allocation-probe")]
 pub mod allocation_probe;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod allocator_stats;
 /// The game window's boot screen, before wgpu's first frame paints over it.
 #[cfg(target_os = "windows")]
@@ -17,8 +19,10 @@ pub mod file_acl;
 pub mod file_change;
 #[cfg(any(windows, target_os = "freebsd"))]
 pub mod file_publish;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod heap_census;
 /// Which heap, that is which thread, holds the memory: measuring only (#19332).
+#[cfg(not(target_arch = "wasm32"))]
 pub mod heap_owner;
 #[cfg(target_os = "linux")]
 pub mod heap_sample;
@@ -860,8 +864,14 @@ pub const HEAP_OWNER: bool = cfg!(feature = "heap-owner");
 /// Tag the calling thread's allocations `name` while the guard lives, in a
 /// build that counts the heap ([`HEAP_CENSUS`]); nothing otherwise.
 #[inline]
+#[cfg(not(target_arch = "wasm32"))]
 pub fn heap_tag(name: &'static str) -> Option<heap_census::Tag> {
     HEAP_CENSUS.then(|| heap_census::tag(name))
+}
+#[cfg(target_arch = "wasm32")]
+#[inline]
+pub fn heap_tag(_name: &'static str) -> Option<()> {
+    None
 }
 
 /// `mi_option_purge_delay` in mimalloc.h (index 15 in v2 and v3); the bindings
@@ -1152,7 +1162,11 @@ pub fn release_summary() -> String {
     };
     let (commit, peak) = allocator_commit();
     let resident = process_memory::resident_bytes();
+    #[cfg(not(target_arch = "wasm32"))]
     let arenas = allocator_stats::arenas();
+    #[cfg(target_arch = "wasm32")]
+    let arenas: Option<()> = None;
+    #[cfg(not(target_arch = "wasm32"))]
     let allocator = match arenas {
         Some(arenas) => format!(
             "resident {:.0} MB, arenas reserved {:.0} MB of {} arenas, committed {:.0} MB, \
@@ -1165,6 +1179,8 @@ pub fn release_summary() -> String {
         ),
         None => "no allocator statistics".to_owned(),
     };
+    #[cfg(target_arch = "wasm32")]
+    let allocator = "no allocator statistics".to_owned();
     let stale = if stale.is_empty() {
         String::new()
     } else {
