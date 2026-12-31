@@ -1,6 +1,7 @@
 //! `PlayerSocialManager`: the account's friend-list flags, the friend lists the
 //! update handler publishes, and the actions that change them on the service.
 
+#[cfg(not(target_arch = "wasm32"))]
 use super::service::{send_json, session, url};
 use super::{
     Friend, ResultCode, State, blocklist, list_updates::spawn_updater, lock, parse_friends,
