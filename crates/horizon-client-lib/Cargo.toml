@@ -109,11 +109,11 @@ cap-fs-ext = "3"
 mio = { version = "1.2.4", features = ["os-poll", "net"] }
 
 [target.'cfg(not(target_os = "ios"))'.dependencies]
-winit = { version = "0.30.13", default-features = false }
+winit = { version = "0.30.13", default-features = false, features = ["rwh_06"] }
 
 [target.'cfg(all(target_arch = "wasm32", not(target_os = "ios")))'.dependencies]
 # wasm32: disable default features to avoid pulling Linux-only x11/wayland (calloop/errno).
-winit = { version = "0.30.13", default-features = false }
+winit = { version = "0.30.13", default-features = false, features = ["rwh_06"] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
 # winit 0.30.13 with an embedded mode, under the same library name (ios/THIRD_PARTY_NOTICES.md).
