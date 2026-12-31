@@ -129,6 +129,7 @@ pub mod enabled {
     pub struct EnabledMods;
     impl EnabledMods {
         pub fn read(_root: &std::path::Path) -> Result<Self, String> { Ok(Self) }
+        pub fn server_ids(&self) -> impl Iterator<Item = &str> { std::iter::empty() }
     }
     pub const MARKER: &str = "";
 }
