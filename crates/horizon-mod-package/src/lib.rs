@@ -104,4 +104,3 @@ pub mod holder {
 }
 #[cfg(target_arch = "wasm32")]
 pub mod runtime_leases {}
-EOF
