@@ -110,8 +110,8 @@ cap-fs-ext = "3"
 winit = "0.30.13"
 
 [target.'cfg(all(target_arch = "wasm32", not(target_os = "ios")))'.dependencies]
-# wasm32 needs winit's `web` feature for canvas/event-loop support.
-winit = { version = "0.30.13", features = ["web"] }
+# wasm32 uses winit's default features (no separate `web` feature in 0.30.13).
+winit = "0.30.13"
 
 [target.'cfg(target_os = "ios")'.dependencies]
 # winit 0.30.13 with an embedded mode, under the same library name (ios/THIRD_PARTY_NOTICES.md).
