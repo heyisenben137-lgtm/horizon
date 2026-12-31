@@ -14,6 +14,7 @@ mod emote;
 mod emote_pose;
 pub mod emote_wheel;
 mod feed;
+#[cfg(not(target_arch = "wasm32"))]
 mod fetch;
 pub mod follow;
 mod fx;
@@ -31,6 +32,7 @@ pub use emote::{
 };
 pub use emote_pose::{apply_pose, replacement};
 pub use feed::{Feed, POLL, Seen};
+#[cfg(not(target_arch = "wasm32"))]
 pub use fetch::{BATCH, Clock, Cosmetics, Frame, Http, Local, Transport, Worn};
 pub use fx::{
     Aura, Companion, From, HEAD, HEAD_CLEARANCE, MAX_AURA_RADIUS, MAX_COMPANION_ANCHOR,
