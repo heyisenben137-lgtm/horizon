@@ -156,6 +156,7 @@ mod platform {
     }
 }
 
+#[cfg(any(unix, windows))]
 pub(super) use platform::{Restore, redirect};
 
 #[cfg(test)]
