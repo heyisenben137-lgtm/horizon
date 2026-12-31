@@ -150,7 +150,6 @@ path = "examples/standard_pack_gpu_entities.rs"
 
 [dev-dependencies]
 horizon-client-ui = { path = "../horizon-client-ui", features = ["test-support"] }
-tempfile = "3"
 mod_platform = { package = "horizon-mod-api", path = "../horizon-mod-api", features = ["testing"] }
 horizon-perf = { path = "../horizon-perf" }
 # Tests: a TrueType font to load, and the design system the menus' motion curves match.
@@ -162,3 +161,6 @@ wgpu = { version = "31.0.1", default-features = false, features = ["counters"] }
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 # Independently calibrate CPU timer delivery for live sampling assertions.
 horizon-threads = { path = "../horizon-threads", features = ["sampling-test-support"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+tempfile = "3"

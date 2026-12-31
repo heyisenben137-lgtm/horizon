@@ -240,7 +240,6 @@ horizon-client-core = { path = "../horizon-client-core", features = ["test-langu
 horizon-client-lib = { path = "../horizon-client-lib", default-features = false, features = ["test-account-status", "test-anticheat-clock", "test-failing-writes", "test-payload-probe", "test-publication-scope", "test-residency-observer"] }
 horizon-mod-wasm = { path = "../horizon-mod-wasm", features = ["runtime-fixture", "listener-fixture", "test-copy-probe"] }
 wat = "1.261"
-tempfile = "3"
 horizon-mod-runtime = { path = "../horizon-mod-runtime", features = ["test-work-count"] }
 horizon-threads = { path = "../horizon-threads", features = ["test-allocation-count", "test-game-dir"] }
 mod_platform = { package = "horizon-mod-api", path = "../horizon-mod-api", features = ["testing"] }
@@ -252,3 +251,6 @@ horizon-perf = { path = "../horizon-perf" }
 horizon-pregen-runner = { path = "../horizon-pregen-runner" }
 # Every WGSL shader translated as wgpu's DirectX 12 backend does (gfx.rs tests).
 naga = { version = "31.0.1", features = ["wgsl-in", "hlsl-out", "msl-out", "spv-out"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+tempfile = "3"
