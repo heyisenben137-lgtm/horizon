@@ -78,6 +78,7 @@ pub(super) struct NativeLifecycle {
     /// The mods' client HTTP requests (`client_http_get`): dropped whenever a world opens or closes.
     pub(super) client_http: super::native_http::SharedHttpQueue,
     /// The mods' client WebSockets (`websocket_open`): dropped whenever a world opens or closes.
+    #[cfg(not(target_arch = "wasm32"))]
     pub(super) websocket: super::native_websocket::SharedWebSocketQueue,
     /// The section `entity_entering_section` files each entity under, for this epoch's world.
     pub(super) entity_sections: super::entity_sections::EntitySections,
@@ -150,6 +151,7 @@ impl NativeLifecycle {
         self.tasks = from.tasks.clone();
         self.http = from.http.clone();
         self.client_http = from.client_http.clone();
+        #[cfg(not(target_arch = "wasm32"))]
         self.websocket = from.websocket.clone();
     }
 
@@ -160,6 +162,7 @@ impl NativeLifecycle {
         self.tasks.clear();
         self.http.clear();
         self.client_http.clear();
+        #[cfg(not(target_arch = "wasm32"))]
         self.websocket.clear();
         self.attempt = Some(OpenAttempt {
             authority,
@@ -191,6 +194,7 @@ impl NativeLifecycle {
         self.tasks.clear();
         self.http.clear();
         self.client_http.clear();
+        #[cfg(not(target_arch = "wasm32"))]
         self.websocket.clear();
         context
     }
@@ -212,6 +216,7 @@ impl NativeLifecycle {
         self.tasks.clear();
         self.http.clear();
         self.client_http.clear();
+        #[cfg(not(target_arch = "wasm32"))]
         self.websocket.clear();
         context
     }
@@ -227,6 +232,7 @@ impl NativeLifecycle {
         self.tasks.clear();
         self.http.clear();
         self.client_http.clear();
+        #[cfg(not(target_arch = "wasm32"))]
         self.websocket.clear();
         context
     }
@@ -439,6 +445,7 @@ impl Game<'_> {
                 game.native_client_http_response(done.owner, done.ticket, done.token, &done.outcome)
             },
         );
+        #[cfg(not(target_arch = "wasm32"))]
         let panic = panic.or(run_all(
             self,
             |game| game.native_lifecycle.websocket.pop_ready(),
@@ -446,7 +453,10 @@ impl Game<'_> {
                 game.native_websocket_event(event.owner, event.ticket, event.token, &event.event)
             },
         ));
+        #[cfg(target_arch = "wasm32")]
+        let panic = panic;
         self.native_lifecycle.client_http.take_arrived();
+        #[cfg(not(target_arch = "wasm32"))]
         self.native_lifecycle.websocket.take_arrived();
         if let Some(payload) = panic {
             std::panic::resume_unwind(payload);

@@ -8,6 +8,8 @@
 //! headers, a `prefix`/`name` split, pax extended headers (`x`, `g`) and GNU long names
 //! (`L`). Nothing is ever extracted outside the new world folder: an entry that does not
 //! sit under `world/`, or climbs above it, is skipped as vanilla's `startsWith` check does.
+//! Not available on wasm32: no ureq/TcpStream on that target.
+#![cfg(not(target_arch = "wasm32"))]
 use super::client::WorldDownload;
 use horizon_core::nbt::Tag;
 use sha1::{Digest, Sha1};

@@ -4,6 +4,8 @@
 //! and the three version headers. The access token goes only into the `sid` cookie (and the
 //! `x-mojangauth` header vanilla adds for the invite-code service); it is never logged, never
 //! put in an error and never sent anywhere else.
+//! Not available on wasm32: no ureq/TcpStream on that target.
+#![cfg(not(target_arch = "wasm32"))]
 use horizon_core::version;
 use serde::{Deserialize, Deserializer, Serialize};
 use std::io::Read;

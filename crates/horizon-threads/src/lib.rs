@@ -817,9 +817,9 @@ pub fn catch_stop_signals() {}
 /// WebAssembly has no mimalloc port: the standard system allocator is used there.
 #[cfg(target_arch = "wasm32")]
 pub type Allocator = std::alloc::System;
-#[cfg(all(target_os = "linux", not(feature = "test-allocation-count")), not(target_arch = "wasm32"))]
+#[cfg(all(target_os = "linux", not(feature = "test-allocation-count"), not(target_arch = "wasm32")))]
 pub type Allocator = heap_sample::SamplingAllocator;
-#[cfg(all(not(target_os = "linux"), not(feature = "test-allocation-count")), not(target_arch = "wasm32"))]
+#[cfg(all(not(target_os = "linux"), not(feature = "test-allocation-count"), not(target_arch = "wasm32")))]
 pub type Allocator = mimalloc::MiMalloc;
 /// The game's mimalloc allocator.
 #[cfg(not(feature = "test-allocation-count"))]

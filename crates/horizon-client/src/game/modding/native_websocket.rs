@@ -1,5 +1,7 @@
 //! `websocket_open`, `websocket_send` and `websocket_close`: a client mod's long-lived WebSocket on a thread of
 //! its own, its events answered through `websocket_event` at the start of a later client tick.
+//! Not available on wasm32: no tungstenite/TcpStream on that target.
+#![cfg(not(target_arch = "wasm32"))]
 use super::Game;
 use super::native_http::{ActiveLimit, Slot};
 use horizon_server_files::mod_http::{Allowed, Target, allow_public_websocket};

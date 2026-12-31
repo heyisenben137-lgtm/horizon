@@ -1,6 +1,7 @@
 use super::*;
 
 /// The hook points. Each does nothing in Horizon.
+#[cfg(not(target_arch = "wasm32"))]
 impl Game<'_> {
     /// An event on the WebSocket `ticket` the mod `owner` opened with `websocket_open`: `token` is the value
     /// it was given and `event` what happened.

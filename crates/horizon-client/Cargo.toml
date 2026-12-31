@@ -96,6 +96,8 @@ sdl3 = { version = "0.23.0", default-features = false, features = ["build-from-s
 # over HID (gilrs only reads them).
 horizon-dualsense = { path = "../horizon-dualsense", optional = true }
 # HTTPS to the Minecraft services (online-mode session join).
+# Not available on wasm32 (blocking TCP/TLS): gated out, sources using them are cfg-guarded.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 ureq = { version = "2", default-features = false, features = ["tls"] }
 tungstenite = { version = "0.30", default-features = false, features = ["handshake", "rustls-tls-webpki-roots"] }
 # `LevelStorageAccess.estimateDiskSpace`: usable disk space, without unsafe code on Windows.
@@ -104,8 +106,12 @@ fs4 = { version = "1.1.0", default-features = false, features = ["sync"] }
 cap-std = "3"
 cap-fs-ext = "3"
 
-[target.'cfg(not(target_os = "ios"))'.dependencies]
+[target.'cfg(all(not(target_os = "ios"), not(target_arch = "wasm32")))'.dependencies]
 winit = "0.30.13"
+
+[target.'cfg(all(target_arch = "wasm32", not(target_os = "ios")))'.dependencies]
+# wasm32 needs winit's `web` feature for canvas/event-loop support.
+winit = { version = "0.30.13", features = ["web"] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
 # winit 0.30.13 with an embedded mode, under the same library name (ios/THIRD_PARTY_NOTICES.md).
@@ -131,7 +137,7 @@ objc2-foundation = { version = "0.3", default-features = false, features = ["std
 [target.'cfg(target_os = "android")'.dependencies]
 winit = { version = "0.30.13", features = ["android-native-activity"] }
 
-[target.'cfg(not(target_vendor = "apple"))'.dependencies]
+[target.'cfg(all(not(target_vendor = "apple"), not(target_arch = "wasm32")))'.dependencies]
 # OpenGL (WGL on Windows, EGL on Linux), the last fallback, for GPUs with no Vulkan or
 # DirectX 12 driver (`graphicsApi`, graphics.rs).
 wgpu = { version = "31.0.1", default-features = false, features = ["gles"] }

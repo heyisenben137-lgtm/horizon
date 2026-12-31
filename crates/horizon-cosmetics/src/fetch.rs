@@ -14,7 +14,9 @@
 //!   who play Horizon (and let it say so).
 //! - `GET /v1/items/<id>?hash=<hash>` answers the item file, which never
 //!   changes for a hash.
+//! Not available on wasm32: no ureq/TcpStream on that target.
 
+#![cfg(not(target_arch = "wasm32"))]
 use crate::Item;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;

@@ -3,6 +3,8 @@
 //! `DownloadCacheCleaner`): `downloads/<pack id>/<SHA-1 of the file>`, one
 //! batch at a time on a thread of its own, every download logged in
 //! `downloads/log.json`, and the cache cut to its 20 newest files on start.
+//! Not available on wasm32: no ureq/TcpStream on that target.
+#![cfg(not(target_arch = "wasm32"))]
 use super::{Batch, Request};
 use sha1::{Digest, Sha1};
 use std::{

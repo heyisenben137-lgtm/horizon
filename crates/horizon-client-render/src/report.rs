@@ -9,6 +9,8 @@
 //! `ByteBuffer`s base64 (`ByteBufferTypeAdapter`). The screens that collect
 //! the evidence and call `send_report` are a later part, as in vanilla where
 //! they live outside authlib.
+//! Not available on wasm32: no ureq/TcpStream on that target.
+#![cfg(not(target_arch = "wasm32"))]
 use crate::auth;
 use serde::Serialize;
 use std::time::Duration;

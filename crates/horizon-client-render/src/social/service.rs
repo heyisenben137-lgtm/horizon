@@ -1,3 +1,4 @@
+#![cfg(not(target_arch = "wasm32"))]
 use super::{
     FriendData, Presence, PresenceStatus, ResultCode, lock, model::presence_of, parse_friends,
 };
