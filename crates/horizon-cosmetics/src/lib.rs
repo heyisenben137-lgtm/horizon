@@ -14,6 +14,7 @@ pub mod account;
 mod emote;
 mod emote_pose;
 pub mod emote_wheel;
+#[cfg(not(target_arch = "wasm32"))]
 mod feed;
 #[cfg(not(target_arch = "wasm32"))]
 mod fetch;
@@ -32,6 +33,7 @@ pub use emote::{
     MAX_ROOT_TURN, MAX_TRACKS, MAX_TURN, Playing, Sample, Target, Track,
 };
 pub use emote_pose::{apply_pose, replacement};
+#[cfg(not(target_arch = "wasm32"))]
 pub use feed::{Feed, POLL, Seen};
 #[cfg(not(target_arch = "wasm32"))]
 pub use fetch::{BATCH, Clock, Cosmetics, Frame, Http, Local, Transport, Worn};
