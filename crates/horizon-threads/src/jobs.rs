@@ -1127,8 +1127,10 @@ fn work(inner: &Arc<Inner>, worker: usize) {
             // A panicking job loses its own work, not the worker: the panic
             // hook has already reported it.
             let _ = catch_unwind(AssertUnwindSafe(|| {
-                let _tag =
-                    crate::HEAP_CENSUS.then(|| crate::heap_census::tag(entry.source.label()));
+                #[cfg(not(target_arch = "wasm32"))]
+                let _tag = crate::HEAP_CENSUS.then(|| crate::heap_census::tag(entry.source.label()));
+                #[cfg(target_arch = "wasm32")]
+                let _tag: Option<()> = None;
                 entry.source.run(worker)
             }));
             let now = Instant::now();
