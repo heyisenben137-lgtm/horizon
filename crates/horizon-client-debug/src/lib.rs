@@ -3,6 +3,7 @@
 
 use horizon_client_core::{lang, text};
 use horizon_client_input::{keybinds, window};
+#[cfg(not(target_arch = "wasm32"))]
 pub use horizon_client_perf::profiler_chart;
 use horizon_client_render::{font, hud, hud_layout, level_loading};
 

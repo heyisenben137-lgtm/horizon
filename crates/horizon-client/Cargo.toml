@@ -28,8 +28,6 @@ horizon-gameplay = { path = "../horizon-gameplay" }
 horizon-client-gameplay = { path = "../horizon-client-gameplay" }
 horizon-assets = { path = "../horizon-assets" }
 horizon-client-core = { path = "../horizon-client-core" }
-# The generated Wasm internals table needs a direct dependency to walk the F3 types.
-horizon-client-debug = { path = "../horizon-client-debug" }
 horizon-client-input = { path = "../horizon-client-input" }
 horizon-client-render = { path = "../horizon-client-render" }
 horizon-client-ui = { path = "../horizon-client-ui" }
@@ -63,6 +61,9 @@ horizon-narrator = { path = "../horizon-narrator" }
 # Keep `horizon-mod-package` features aligned with `horizon-client-lib` so alternating client and
 # client-lib builds/tests unify the same dependency set and reuse compiled artifacts.
 horizon-mod-package = { path = "../horizon-mod-package", default-features = false, features = ["index", "junction", "runtime-process"] }
+# The F3 debug overlay and performance captures: pulls rustix/errno via build deps, gated out on wasm32.
+horizon-client-debug = { path = "../horizon-client-debug" }
+horizon-client-perf = { path = "../horizon-client-perf" }
 wgpu = { version = "31.0.1", default-features = false, features = ["std", "vulkan", "metal", "wgsl", "naga-ir", "webgpu", "webgl"] }
 pollster = "0.4"
 bytemuck = { version = "1.24", features = ["derive"] }
@@ -247,10 +248,10 @@ mod_api = { package = "horizon-mod-vocab", path = "../horizon-mod-vocab", featur
 horizon-client-render = { path = "../horizon-client-render", features = ["test-support"] }
 horizon-items = { path = "../horizon-items", features = ["test-support"] }
 horizon-gameplay = { path = "../horizon-gameplay", features = ["test-support"] }
-horizon-perf = { path = "../horizon-perf" }
 horizon-pregen-runner = { path = "../horizon-pregen-runner" }
 # Every WGSL shader translated as wgpu's DirectX 12 backend does (gfx.rs tests).
 naga = { version = "31.0.1", features = ["wgsl-in", "hlsl-out", "msl-out", "spv-out"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 tempfile = "3"
+horizon-perf = { path = "../horizon-perf" }
