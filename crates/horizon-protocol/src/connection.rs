@@ -17,6 +17,7 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[cfg(not(target_arch = "wasm32"))]
 mod dial;
 mod forward;
 pub use forward::ForwardScratch;
@@ -292,8 +293,11 @@ impl Connection {
         if addrs.is_empty() {
             return Err(Error::unknown_host(host, None));
         }
+        #[cfg(not(target_arch = "wasm32"))]
         let stream = dial::connect(addrs, timeout)
             .map_err(|e| Error::new(format!("Connection refused: {e}")))?;
+        #[cfg(target_arch = "wasm32")]
+        return Err(Error::new("TCP connect not available on wasm32".to_string()));
         Self::from_stream(stream)
     }
     pub fn from_stream(stream: TcpStream) -> Result<Self> {
