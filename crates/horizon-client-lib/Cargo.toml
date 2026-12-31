@@ -44,7 +44,8 @@ horizon-threads = { path = "../horizon-threads" }
 rayon = "1.10"
 horizon-world = { path = "../horizon-world" }
 horizon-protocol = { path = "../horizon-protocol" }
-socket2 = { version = "0.6.7", features = ["all"] }
+# socket2: platform sockets (epoll/kqueue/AFD), native only.
+# (moved to not-wasm32 section)
 # The JDK's clock, for the LAN host's random seed (lan/mod.rs).
 horizon-java-properties = { path = "../horizon-java-properties" }
 # The control endpoint's token (control.rs), as horizon-server's and the relay's.
@@ -103,6 +104,8 @@ cap-std = "3"
 cap-fs-ext = "3"
 # The network threads of a server's players: epoll, kqueue or Windows' AFD (lan/io_pool.rs).
 mio = { version = "1.2.4", features = ["os-poll", "net"] }
+# Platform sockets (epoll/kqueue/AFD), native only.
+socket2 = { version = "0.6.7", features = ["all"] }
 # The F3 debug overlay and performance captures: pulls rustix/errno via build deps, gated out on wasm32.
 horizon-client-debug = { path = "../horizon-client-debug" }
 # Performance captures and health recording: pulls rustix/errno via build deps, gated out on wasm32.
