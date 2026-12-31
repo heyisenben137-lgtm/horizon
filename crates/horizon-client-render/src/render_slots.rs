@@ -12,6 +12,7 @@ pub use frame_generation::{FrameGenerationRequest, NativeFrameGeneration};
 pub mod upscale;
 pub use upscale::NativeUpscale;
 pub mod vulkan_device;
+#[cfg(not(target_arch = "wasm32"))]
 pub use vulkan_device::{
     PickAdapterFn, VulkanDeviceHandles, VulkanDeviceRequest, VulkanGranted, VulkanTextureHandle,
 };

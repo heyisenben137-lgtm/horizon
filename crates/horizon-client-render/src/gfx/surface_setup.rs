@@ -280,8 +280,14 @@ pub(super) async fn open_adapter(
     #[cfg(not(target_vendor = "apple"))]
     let opened = match info.backend {
         wgpu::Backend::Vulkan => {
-            let extra = crate::render_slots::vulkan_device::collect_once().device_extensions();
-            horizon_hdr::vulkan_interop::open_vulkan_device_with_extensions(adapter, &desc, extra)
+            #[cfg(not(target_arch = "wasm32"))]
+            let r = {
+                let extra = crate::render_slots::vulkan_device::collect_once().device_extensions();
+                horizon_hdr::vulkan_interop::open_vulkan_device_with_extensions(adapter, &desc, extra)
+            };
+            #[cfg(target_arch = "wasm32")]
+            let r = None;
+            r
         }
         _ => None,
     };
@@ -296,6 +302,7 @@ pub(super) async fn open_adapter(
         Err(e) => return Err(AdapterFailure::Failed(format!("{name} device: {e}"))),
     };
     if info.backend == wgpu::Backend::Vulkan {
+        #[cfg(not(target_arch = "wasm32"))]
         horizon_hdr::vulkan_interop::record_granted_from_device(&device);
     }
     let device_lost = Arc::new(std::sync::atomic::AtomicBool::new(false));

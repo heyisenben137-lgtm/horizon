@@ -10,6 +10,7 @@ use crate::{
     hud::Rect,
     resource_source::ResourceSource,
     text::{Span, Style, Text, legacy_format},
+    #[cfg(not(target_arch = "wasm32"))]
     zip::Zip,
 };
 use ab_glyph::{Font as _, ScaleFont as _};
