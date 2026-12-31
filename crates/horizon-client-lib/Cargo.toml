@@ -27,7 +27,6 @@ horizon-assets = { path = "../horizon-assets" }
 horizon-client-core = { path = "../horizon-client-core" }
 horizon-client-debug = { path = "../horizon-client-debug" }
 horizon-client-input = { path = "../horizon-client-input" }
-horizon-client-perf = { path = "../horizon-client-perf" }
 horizon-client-render = { path = "../horizon-client-render" }
 horizon-client-ui = { path = "../horizon-client-ui" }
 horizon-client-services = { path = "../horizon-client-services" }
@@ -107,6 +106,8 @@ cap-std = "3"
 cap-fs-ext = "3"
 # The network threads of a server's players: epoll, kqueue or Windows' AFD (lan/io_pool.rs).
 mio = { version = "1.2.4", features = ["os-poll", "net"] }
+# Performance captures and health recording: pulls rustix/errno via build deps, gated out on wasm32.
+horizon-client-perf = { path = "../horizon-client-perf" }
 # The .hzperf capture format and writer (docs/perf-platform.md): pulls rustix/errno via build deps,
 # gated out on wasm32.
 horizon-perf-format = { path = "../horizon-perf-format" }
