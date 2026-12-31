@@ -97,7 +97,10 @@ fn main() {
     for arg in windows_exe::executable_link::arguments(&target_os, &target_env) {
         println!("cargo:horizon-executable-link-arg={arg}");
     }
-    if std::env::var("CARGO_PKG_NAME").as_deref() != Ok("horizon-client") {
+    let target_arch = std::env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default();
+    if target_arch != "wasm32"
+        && std::env::var("CARGO_PKG_NAME").as_deref() != Ok("horizon-client")
+    {
         windows_exe::resources("horizon-client");
     }
 }

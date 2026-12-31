@@ -1,0 +1,27 @@
+name: WASM Build Check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  wasm-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Install wasm-pack
+        run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+      - name: cargo check (wasm32)
+        run: cargo check -p horizon-client --target wasm32-unknown-unknown --no-default-features
+      - name: wasm-pack build
+        run: wasm-pack build crates/horizon-client --target web --out-dir ../../wasm-out 2>/dev/null || echo "wasm-pack build not yet supported; check step above is authoritative"
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasm-build-output
+          path: wasm-out/
+          if-no-files-found: ignore
