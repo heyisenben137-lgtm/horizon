@@ -7,10 +7,9 @@
 //! [`check_file`] is what a file must pass before it is installed: its size
 //! and hash are the ones the index lists, its signature verifies against the
 //! project's pinned key, and what its own manifest says matches the entry.
-use crate::{
-    Capability, Package,
-    modpack::{self, Modpack},
-};
+use crate::{Capability, Package};
+#[cfg(not(target_arch = "wasm32"))]
+use crate::modpack::{self, Modpack};
 use mod_vocab::Side;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
