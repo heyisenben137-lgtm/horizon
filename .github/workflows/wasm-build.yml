@@ -19,7 +19,7 @@ jobs:
       - name: cargo check (wasm32)
         env:
           RUSTFLAGS: '--cfg getrandom_backend="wasm_js"'
-        run: cargo check -p horizon-client --target wasm32-unknown-unknown --no-default-features
+        run: cargo check -p horizon-client --target wasm32-unknown-unknown --no-default-features -v 2>&1 | tee /tmp/check.log; grep -i "rustix" /tmp/check.log | head -20
       - name: wasm-pack build
         run: wasm-pack build crates/horizon-client --target web --out-dir ../../wasm-out 2>/dev/null || echo "wasm-pack build not yet supported; check step above is authoritative"
       - name: Upload artifacts
