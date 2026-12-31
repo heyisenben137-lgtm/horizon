@@ -6,7 +6,9 @@ pub const CONFIG_BYTES_MAX: u64 = 32 << 20;
 /// Files and directories combined, including the mod's own directory.
 pub const CONFIG_ENTRIES_MAX: usize = 4096;
 
+#[cfg(not(target_arch = "wasm32"))]
 pub mod content;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod dependencies;
 pub mod enabled;
 pub mod game_identity;
@@ -48,11 +50,58 @@ pub mod sdk;
 pub mod selection;
 pub mod skipped_data;
 
+#[cfg(not(target_arch = "wasm32"))]
 pub use content::Content;
+#[cfg(not(target_arch = "wasm32"))]
 pub use manifest::{Capability, Manifest, Package, find};
-/// A build's surface (`surface.json`) and a mod's uses table: the SDK's records the fit test
-/// compares.
-#[cfg(feature = "prebuilt")]
-pub use mod_surface;
-/// The SDK's build-pinned data files and their common header.
-pub use mod_surface::build_data;
+
+// wasm32 stubs
+#[cfg(target_arch = "wasm32")]
+pub mod enabled {
+    pub const MARKER: &str = "";
+}
+#[cfg(target_arch = "wasm32")]
+pub mod skipped_data {
+    pub fn report(_owner: &str, _path: &std::path::Path, _reason: &str) {}
+}
+#[cfg(target_arch = "wasm32")]
+pub mod selection {
+    #[derive(Clone, Debug)]
+    pub enum Argument {
+        Value(String, String),
+    }
+    #[derive(Clone, Debug, Default)]
+    pub struct LaunchArguments {
+        pub rest: Vec<Argument>,
+    }
+    impl LaunchArguments {
+        pub fn for_command(_cmd: &std::process::Command) -> Result<Self, String> {
+            Ok(Self::default())
+        }
+    }
+    #[derive(Clone, Debug, Default)]
+    pub struct SelectedPackage;
+    #[derive(Clone, Debug, Default)]
+    pub struct StartupPackages;
+}
+#[cfg(target_arch = "wasm32")]
+pub mod runtime {
+    pub struct Runtime;
+    impl Runtime {
+        pub fn packages(&self) -> &() { &() }
+    }
+}
+#[cfg(target_arch = "wasm32")]
+pub mod output {
+    pub struct Capture;
+}
+#[cfg(target_arch = "wasm32")]
+pub mod holder {
+    pub fn enter() {}
+    pub fn acquire(_launch: &crate::selection::LaunchArguments) -> Option<crate::output::Capture> {
+        None
+    }
+}
+#[cfg(target_arch = "wasm32")]
+pub mod runtime_leases {}
+EOF
