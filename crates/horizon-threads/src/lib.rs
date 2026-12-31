@@ -814,9 +814,12 @@ pub fn catch_stop_signals() {}
 /// every worker at once; the system heaps serialise them (Windows' heap was
 /// 16% of a chunk's generation time), mimalloc keeps a heap per thread.
 /// On Linux it samples allocations while a capture runs (`heap_sample`).
-#[cfg(all(target_os = "linux", not(feature = "test-allocation-count")))]
+/// WebAssembly has no mimalloc port: the standard system allocator is used there.
+#[cfg(target_arch = "wasm32")]
+pub type Allocator = std::alloc::System;
+#[cfg(all(target_os = "linux", not(feature = "test-allocation-count")), not(target_arch = "wasm32"))]
 pub type Allocator = heap_sample::SamplingAllocator;
-#[cfg(all(not(target_os = "linux"), not(feature = "test-allocation-count")))]
+#[cfg(all(not(target_os = "linux"), not(feature = "test-allocation-count")), not(target_arch = "wasm32"))]
 pub type Allocator = mimalloc::MiMalloc;
 /// The game's mimalloc allocator.
 #[cfg(not(feature = "test-allocation-count"))]
@@ -862,10 +865,12 @@ pub fn heap_tag(name: &'static str) -> Option<heap_census::Tag> {
 }
 
 /// `mi_option_purge_delay` in mimalloc.h (index 15 in v2 and v3); the bindings
-/// don't name it.
+/// don't name it. Wasm builds have no mimalloc.
+#[cfg(not(target_arch = "wasm32"))]
 const PURGE_DELAY: libmimalloc_sys::mi_option_t = 15;
 /// `mi_option_page_commit_on_demand` in mimalloc.h (index 40 in v3): commit a page's memory as its
-/// blocks are touched instead of all of it when the page is made.
+/// blocks are touched instead of all of it when the page is made. Wasm builds have no mimalloc.
+#[cfg(not(target_arch = "wasm32"))]
 const PAGE_COMMIT_ON_DEMAND: libmimalloc_sys::mi_option_t = 40;
 /// `mi_option_allow_thp` in mimalloc.h (index 43 in v3); unnamed in the bindings too.
 #[cfg(target_os = "linux")]
@@ -890,6 +895,7 @@ const ALLOW_THP: libmimalloc_sys::mi_option_t = 43;
 /// give them too), and a 2 MiB huge page stays resident whole while one
 /// 64 KiB mimalloc page in it is used: in a world at render distance 12 the
 /// game held 200 MiB more that way, at the same load time and frame rate.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn configure_allocator() {
     // SAFETY: sets integer options, which mimalloc reads at each purge and each new page.
     unsafe {
@@ -909,6 +915,7 @@ pub fn configure_allocator() {
 /// Keep the pages freed from now on until the returned value is dropped, which gives them back:
 /// for a server's start, which frees what the next step allocates again. Giving each page back
 /// and faulting it in anew took about a sixth of the start's processor time.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn keep_free_pages() -> KeptPages {
     // Longer than any start, but not never (-1): mimalloc only remembers which pages to give back
     // when it plans to.
@@ -921,6 +928,8 @@ pub fn keep_free_pages() -> KeptPages {
 /// [`keep_free_pages`] holds until this is dropped.
 pub struct KeptPages(());
 
+/// Wasm builds have no mimalloc, so there are no kept pages to release.
+#[cfg(not(target_arch = "wasm32"))]
 impl Drop for KeptPages {
     fn drop(&mut self) {
         // First the delay, so that what other threads free from here on goes back at once. The
@@ -931,9 +940,14 @@ impl Drop for KeptPages {
         release_everywhere();
     }
 }
+#[cfg(target_arch = "wasm32")]
+impl Drop for KeptPages {
+    fn drop(&mut self) {}
+}
 
 /// The bytes the allocator has committed now and at its peak (mimalloc's
-/// process info), for `horizon-ctl memory`.
+/// process info), for `horizon-ctl memory`. Wasm builds have no mimalloc.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn allocator_commit() -> (usize, usize) {
     let mut info = [0usize; 8];
     let [
@@ -960,6 +974,10 @@ pub fn allocator_commit() -> (usize, usize) {
         );
     }
     (info[5], info[6])
+}
+#[cfg(target_arch = "wasm32")]
+pub fn allocator_commit() -> (usize, usize) {
+    (0, 0)
 }
 
 /// Bumped by [`release_everywhere`]: each pool thread compares it with the
@@ -1182,6 +1200,8 @@ pub fn release_answered_count(name_prefix: &str) -> (usize, usize) {
 /// large was dropped: mimalloc's free pages, then the system heap's, which
 /// native libraries still use: glibc keeps freed pages in the arena of the
 /// thread that allocated them, and macOS in its zones until memory runs short.
+/// Wasm builds have no mimalloc.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn release_free_memory() {
     #[cfg(test)]
     RELEASED_BY
@@ -1194,6 +1214,8 @@ pub fn release_free_memory() {
     }
     release();
 }
+#[cfg(target_arch = "wasm32")]
+pub fn release_free_memory() {}
 
 #[cfg(all(target_os = "linux", target_env = "gnu"))]
 fn release() {
