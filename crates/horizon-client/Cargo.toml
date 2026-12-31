@@ -100,6 +100,7 @@ horizon-dualsense = { path = "../horizon-dualsense", optional = true }
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 getrandom = { version = "0.2", features = ["js"] }
 
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # HTTPS to the Minecraft services (online-mode session join).
 # Not available on wasm32 (blocking TCP/TLS): gated out, sources using them are cfg-guarded.
 ureq = { version = "2", default-features = false, features = ["tls"] }
