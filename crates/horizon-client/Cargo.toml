@@ -102,7 +102,6 @@ getrandom = { version = "0.2", features = ["js"] }
 
 # HTTPS to the Minecraft services (online-mode session join).
 # Not available on wasm32 (blocking TCP/TLS): gated out, sources using them are cfg-guarded.
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 ureq = { version = "2", default-features = false, features = ["tls"] }
 tungstenite = { version = "0.30", default-features = false, features = ["handshake", "rustls-tls-webpki-roots"] }
 # `LevelStorageAccess.estimateDiskSpace`: usable disk space, without unsafe code on Windows.
