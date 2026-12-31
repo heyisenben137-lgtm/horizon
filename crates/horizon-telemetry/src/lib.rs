@@ -18,6 +18,7 @@ pub mod consent;
 pub mod live;
 pub mod outbox;
 pub mod payload;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod server_status;
 /// The machine's probes, from the platform (`horizon-system`). Kept at this path for the
 /// launcher and the benchmark.
