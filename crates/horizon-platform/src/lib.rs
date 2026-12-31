@@ -15,6 +15,7 @@ pub use horizon_system as system;
 pub use horizon_bench as bench;
 
 /// The `.hzperf` capture contract and its files (`horizon-perf-format`).
+#[cfg(not(target_arch = "wasm32"))]
 pub use horizon_perf_format as perf_format;
 
 /// The pinned Minecraft version: its id, protocol and data version.
@@ -29,7 +30,7 @@ pub use horizon_core::settings_file;
 pub use horizon_core::prepared_files;
 
 /// Vanilla's world files, as tools outside the game read and write them.
-#[cfg(feature = "world")]
+#[cfg(all(feature = "world", not(target_arch = "wasm32")))]
 pub mod world {
     pub use horizon_core::nbt;
     pub use horizon_core::position::ChunkPos;
@@ -40,7 +41,7 @@ pub mod world {
 }
 
 /// What a server list and a profile head need of the network protocol.
-#[cfg(feature = "protocol")]
+#[cfg(all(feature = "protocol", not(target_arch = "wasm32")))]
 pub mod protocol {
     pub use horizon_protocol::crypto::offline_uuid;
     /// What a server that logs players in on behalf of another (`horizon-server`'s `[proxy]`) speaks: the
@@ -54,20 +55,21 @@ pub mod protocol {
 }
 
 /// The preparer: the game's files from the player's own Minecraft install.
-#[cfg(feature = "prepare")]
+#[cfg(all(feature = "prepare", not(target_arch = "wasm32")))]
 pub use horizon_prepare as prepare;
 
 /// A server's own files: `server.properties`, the op, white and ban lists, the user cache.
-#[cfg(feature = "server-files")]
+#[cfg(all(feature = "server-files", not(target_arch = "wasm32")))]
 pub use horizon_server_files as server_files;
 
 /// `java.util.Properties` and the JDK's date text, for the files a server keeps in that format.
-#[cfg(feature = "server-files")]
+#[cfg(all(feature = "server-files", not(target_arch = "wasm32")))]
 pub use horizon_java_properties as java_properties;
 
 /// Plugging into the game (`horizon-hooks`): implement [`hooks::Hooks`] and
 /// [`hooks::register`] it before the game starts (docs/layers.md, "How a Horizon crate plugs
 /// in"). The engine's dispatch side is not part of the API.
+#[cfg(not(target_arch = "wasm32"))]
 pub mod hooks {
     /// The players the game shows (`horizon_hooks::players`): the views [`Hooks::frame`] and
     /// [`Hooks::tick`] get, the pose a crate lays over a player's body, what goes by their names,
@@ -85,56 +87,65 @@ pub mod hooks {
 
 /// The settings store (`horizon_hooks::settings`): a crate's own `key:value` lines in the game
 /// folder, loaded and saved with the player's settings (docs/layers.md, "Platform registries").
+#[cfg(not(target_arch = "wasm32"))]
 pub mod settings {
     pub use horizon_hooks::settings::{Store, register};
 }
 
 /// Generic sound controls shared with the engine (`horizon_hooks::sound`).
+#[cfg(not(target_arch = "wasm32"))]
 pub mod sound {
     pub use horizon_hooks::sound::{mod_audio_gain, set_mod_audio_gain};
 }
 
 /// Settings pages a crate adds to the options screens (docs/layers.md, "Platform registries").
+#[cfg(not(target_arch = "wasm32"))]
 pub mod pages {
     pub use horizon_hooks::pages::{Act, Label, Page, Place, Row, connect, register};
 }
 
 /// Key mappings a crate registers (docs/layers.md, "Platform registries").
+#[cfg(not(target_arch = "wasm32"))]
 pub mod actions {
     pub use horizon_hooks::actions::{Mappings, register};
 }
 
 /// The lang files with a crate's text, loaded with the game's own (docs/layers.md, "Platform
 /// registries").
+#[cfg(not(target_arch = "wasm32"))]
 pub mod lang {
     pub use horizon_hooks::lang::{Files, register};
 }
 
 /// How the game draws a few things a crate may change, per player (`horizon_hooks::look`):
 /// vanilla's until set.
+#[cfg(not(target_arch = "wasm32"))]
 pub mod look {
     pub use horizon_hooks::look::{Chat, Frame, Look, update};
 }
 
 /// Drawing on the HUD (docs/layers.md, "Platform registries").
+#[cfg(not(target_arch = "wasm32"))]
 pub mod hud {
     pub use horizon_hooks::hud::{Canvas, Corner, Layer, register};
 }
 
 /// Overlay screens a crate registers: opened from a key mapping, closed to play,
 /// drawn over the world (docs/layers.md, "Platform registries").
+#[cfg(not(target_arch = "wasm32"))]
 pub mod screens {
     pub use horizon_hooks::screens::{Canvas, Entry, Host, Key, OverlayScreen, register};
 }
 
 /// Buttons a crate adds to the title screen (docs/layers.md, "Platform registries").
+#[cfg(not(target_arch = "wasm32"))]
 pub mod title {
     pub use horizon_hooks::title::{Button, Opens, Title, register};
 }
 
 /// The multiplayer server list as vanilla stores it (`servers.dat`): read, write, add, remove,
 /// and the lock held while it is read and written back.
-#[cfg(feature = "protocol")]
+#[cfg(all(feature = "protocol", not(target_arch = "wasm32")))]
 pub mod servers {
     pub use horizon_protocol::servers::{
         ServerEntry, ServerList, load, lock, parse_address, parse_address_with_query, prepend,
@@ -159,11 +170,13 @@ pub mod mod_build {
 pub use horizon_mod_package as mod_package;
 
 /// Links supplied by installed products for their built-in mod entries.
+#[cfg(not(target_arch = "wasm32"))]
 pub mod mod_links {
     pub use horizon_hooks::mod_links::{Links, register};
 }
 
 /// Source-agnostic in-game resource pack browser (`horizon_hooks::pack_browser`).
+#[cfg(not(target_arch = "wasm32"))]
 pub mod pack_browser {
     pub use horizon_hooks::pack_browser::{DownloadedPack, Filter, Hit, Provider, register};
 }
