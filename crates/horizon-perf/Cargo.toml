@@ -8,7 +8,6 @@ publish = false
 description = "Dev tool that reads .hzperf captures (docs/perf-platform.md §2.2): readers, summary, list and follow"
 
 [dependencies]
-horizon-perf-format = { path = "../horizon-perf-format" }
 prost = "0.14"
 flate2 = { version = "1.1.10", default-features = false, features = ["rust_backend"] }
 regex = "1"
@@ -18,6 +17,7 @@ horizon-bench = { path = "../horizon-bench" }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 horizon-perf-share = { path = "../horizon-perf-share" }
+horizon-perf-format = { path = "../horizon-perf-format" }
 
 [lib]
 # Only `rlib` by default so native builds do not overwrite an unhashed cdylib across feature sets;
