@@ -26,9 +26,9 @@ aes = "0.8.4"
 curve25519-dalek = "4.1"
 hkdf = "0.12"
 hmac = "0.12"
-socket2 = { version = "0.5", features = ["all"] }
-# mio is not available on wasm32 (no os-poll). Guarded.
+# socket2/mio have no wasm32 sys backend.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+socket2 = { version = "0.5", features = ["all"] }
 mio = { version = "1.2.4", features = ["os-poll", "net"] }
 
 # The name servers of Windows' network adapters, for Minecraft SRV redirects.

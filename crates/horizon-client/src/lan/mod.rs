@@ -1640,7 +1640,12 @@ impl Lan {
         let listener = match address {
             Some(address) => TcpListener::bind((address, port))?,
             None if test_loopback() => TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, port))?,
-            None => bind_any(port, horizon_protocol::connection::bind_dual_stack)?,
+            None => {
+                #[cfg(target_arch = "wasm32")]
+                return Err(io::Error::new(io::ErrorKind::Unsupported, "bind not available on wasm32"));
+                #[cfg(not(target_arch = "wasm32"))]
+                bind_any(port, horizon_protocol::connection::bind_dual_stack)?
+            }
         };
         listener.set_nonblocking(true)?;
         Ok(listener)
