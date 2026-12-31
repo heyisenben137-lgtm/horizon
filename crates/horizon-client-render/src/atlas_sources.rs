@@ -722,6 +722,7 @@ mod tests {
             writer.write_all(bytes).unwrap();
         }
         let source = crate::resource_source::ResourceSource::opened_archive(
+            #[cfg(not(target_arch = "wasm32"))]
             crate::zip::Zip::from_bytes(writer.finish().unwrap().into_inner()).unwrap(),
         );
         let textures = list_textures(&source);
