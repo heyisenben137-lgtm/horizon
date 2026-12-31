@@ -4,7 +4,7 @@
 //! `ChatFormatting.stripFormatting`.
 
 use std::cell::RefCell;
-#[cfg(not(any(target_os = "android", target_os = "ios")))]
+#[cfg(not(any(target_os = "android", target_os = "ios", target_arch = "wasm32")))]
 use std::cell::RefMut;
 use winit::keyboard::{Key, KeyCode, PhysicalKey};
 
@@ -133,7 +133,7 @@ pub trait Clipboard {
 pub struct SystemClipboard {
     /// A private game instance never connects to the desktop, even on paste.
     memory_only: bool,
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    #[cfg(not(any(target_os = "android", target_os = "ios", target_arch = "wasm32")))]
     system: RefCell<Option<arboard::Clipboard>>,
     /// The text Horizon last copied (`horizon-ctl status`).
     copied: RefCell<Option<String>>,
@@ -152,7 +152,7 @@ impl SystemClipboard {
         self.copied.borrow().clone()
     }
     /// The system clipboard, connected on first use.
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    #[cfg(not(any(target_os = "android", target_os = "ios", target_arch = "wasm32")))]
     fn system(&self) -> RefMut<'_, Option<arboard::Clipboard>> {
         let mut system = self.system.borrow_mut();
         if system.is_none() {
@@ -165,9 +165,9 @@ impl SystemClipboard {
         if self.memory_only {
             return self.copied().unwrap_or_default();
         }
-        #[cfg(any(target_os = "android", target_os = "ios"))]
+        #[cfg(any(target_os = "android", target_os = "ios", target_arch = "wasm32"))]
         return self.copied().unwrap_or_default();
-        #[cfg(not(any(target_os = "android", target_os = "ios")))]
+        #[cfg(not(any(target_os = "android", target_os = "ios", target_arch = "wasm32")))]
         {
             let mut system = self.system();
             let Some(board) = system.as_mut() else {
@@ -193,7 +193,7 @@ impl SystemClipboard {
         if self.memory_only {
             return;
         }
-        #[cfg(not(any(target_os = "android", target_os = "ios")))]
+        #[cfg(not(any(target_os = "android", target_os = "ios", target_arch = "wasm32")))]
         {
             let mut system = self.system();
             if let Some(board) = system.as_mut()
@@ -225,11 +225,11 @@ fn private_clipboards_never_share_a_copy_with_other_sessions() {
     second.set_text("copied by a mod");
     assert_eq!(first.text(), "typed in one game");
     assert_eq!(second.get(), "copied by a mod");
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    #[cfg(not(any(target_os = "android", target_os = "ios", target_arch = "wasm32")))]
     assert!(first.system.borrow().is_none() && second.system.borrow().is_none());
 }
 
-#[cfg(all(test, any(target_os = "android", target_os = "ios")))]
+#[cfg(all(test, any(target_os = "android", target_os = "ios", target_arch = "wasm32")))]
 mod android_tests {
     use super::{Clipboard, SystemClipboard};
 
