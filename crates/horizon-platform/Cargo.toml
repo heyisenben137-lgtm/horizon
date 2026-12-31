@@ -35,6 +35,7 @@ horizon-mod-package = { path = "../horizon-mod-package", default-features = fals
 horizon-core = { path = "../horizon-core" }
 horizon-system = { path = "../horizon-system" }
 horizon-bench = { path = "../horizon-bench" }
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 horizon-perf-format = { path = "../horizon-perf-format" }
 horizon-world = { path = "../horizon-world", optional = true }
 horizon-protocol = { path = "../horizon-protocol", optional = true }
