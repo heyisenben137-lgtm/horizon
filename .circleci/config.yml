@@ -26,7 +26,7 @@ jobs:
               wasm-pack build crates/horizon-client --dev --target web --out-dir ../../web/pkg -- --no-default-features
               cd web && zip -r ../horizon-web.zip .
             else
-              sed -r 's/\x1B\[[0-9;]*[mK]//g' build.log | grep -n -A 4 "^error\[E" | head -n 120 > errors.txt || tail -n 100 build.log > errors.txt
+              sed -r 's/\x1B\[[0-9;]*[mK]//g' build.log | awk '/^error/{p=1; c=0} /^warning/{p=0} p && c<6 {print; c++}' | head -n 250 > errors.txt
               exit 1
             fi
       - save_cache:
