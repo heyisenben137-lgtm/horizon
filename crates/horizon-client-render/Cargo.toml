@@ -7,6 +7,7 @@ rust-version.workspace = true
 description = "The client's world data, rendering and screens: chunks, meshing, light, streaming, the renderer, the HUD, menus and settings; no gameplay"
 
 [dependencies]
+horizon-perf-format = { path = "../horizon-perf-format" }
 indexmap = "2"
 horizon-guest-stack = { path = "../horizon-guest-stack" }
 # The settings stores of the crates above the engine (docs/layers.md, "Platform registries").
@@ -80,7 +81,6 @@ winit = { version = "0.30.13", default-features = false, features = ["rwh_06"] }
 ureq = { version = "2", default-features = false, features = ["tls"] }
 # The .hzperf capture format and writer (docs/perf-platform.md): pulls rustix/errno via build deps,
 # gated out on wasm32.
-horizon-perf-format = { path = "../horizon-perf-format" }
 
 [target.'cfg(all(target_arch = "wasm32", not(target_os = "ios")))'.dependencies]
 # wasm32: disable default features to avoid pulling Linux-only x11/wayland (calloop/errno).
