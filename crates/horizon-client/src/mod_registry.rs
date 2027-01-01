@@ -1,3 +1,4 @@
+#![cfg(not(target_arch = "wasm32"))]
 //! Horizon's mod registry from inside the game (Options > Mods > Browse mods,
 //! docs/design/mod-hotload.md): the same `index.json` the launcher reads (the
 //! one its verified registry list pins, `index::record`), the

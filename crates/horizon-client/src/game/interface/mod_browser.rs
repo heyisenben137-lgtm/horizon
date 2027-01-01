@@ -1,9 +1,33 @@
+#[cfg(target_arch = "wasm32")]
+mod wasm_stub {
+    use super::super::Game;
+    use horizon_client::mod_browser::ModBrowser;
+    use std::path::PathBuf;
+
+    #[derive(Default)]
+    pub(in super::super) struct Jobs;
+
+    impl Jobs {
+        pub(in super::super) fn browse(&mut self, _ui: &mut ModBrowser, _home: PathBuf) {}
+        pub(in super::super) fn install(&mut self, _ui: &mut ModBrowser, _home: PathBuf, _id: String) {}
+        pub(in super::super) fn poll(&mut self) {}
+    }
+
+    impl Game<'_> {
+        pub(in super::super) fn drive_mod_browser(&mut self) {}
+    }
+}
+#[cfg(target_arch = "wasm32")]
+pub(super) use wasm_stub::Jobs;
+
+#[cfg(not(target_arch = "wasm32"))]
+mod native_impl {
 //! Options > Mods > Browse mods (docs/design/mod-hotload.md): reading the
 //! registry's index and installing a content mod run on a worker
 //! (`horizon_client::mod_registry`); each frame takes what it finished into the
 //! options screen's `mod_browser`. The window's game and the startup menu each
 //! have one.
-use super::Game;
+use super::super::Game;
 use horizon_client::{
     lang,
     mod_browser::{Listing, ModBrowser, Status},
@@ -26,7 +50,7 @@ enum Finished {
 
 /// One job at a time, and the index read last.
 #[derive(Default)]
-pub(super) struct Jobs {
+pub(in super::super) struct Jobs {
     running: Option<Receiver<Finished>>,
     index: Option<Arc<Index>>,
 }
@@ -176,7 +200,7 @@ fn spawn(name: &str, work: impl FnOnce() + Send + 'static) {
 
 impl Game<'_> {
     /// Each frame: what the browser's worker finished.
-    pub(super) fn drive_mod_browser(&mut self) {
+    pub(in super::super) fn drive_mod_browser(&mut self) {
         // The Browse mods page's layout reads the browser: a worker's answer
         // arriving makes the built page again at its next draw.
         let (installed, changed) = self.mod_jobs.poll(
@@ -307,3 +331,6 @@ mod tests {
         assert!(jobs.running.is_none());
     }
 }
+}
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) use native_impl::Jobs;
