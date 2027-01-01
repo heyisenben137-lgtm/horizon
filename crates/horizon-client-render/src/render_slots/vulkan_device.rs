@@ -4,10 +4,15 @@
 
 use std::sync::OnceLock;
 
+#[cfg(target_arch = "wasm32")]
+pub type PickAdapterFn = fn(instance: u64) -> Option<u64>;
+
+#[cfg(not(target_arch = "wasm32"))]
+pub use horizon_hdr::vulkan_interop::PickAdapterFn;
 #[cfg(not(target_arch = "wasm32"))]
 pub use horizon_hdr::vulkan_interop::{
-    PickAdapterFn, VulkanDeviceHandles, VulkanGranted, VulkanTextureHandle, device_handles,
-    granted_extensions, texture_handle,
+    VulkanDeviceHandles, VulkanGranted, VulkanTextureHandle, device_handles, granted_extensions,
+    texture_handle,
 };
 
 /// Additive, non-destructive request populated once on Vulkan startup by native mods via

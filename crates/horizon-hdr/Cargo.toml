@@ -10,8 +10,9 @@ description = "HDR metadata for the swapchain, and the other Vulkan and Metal ca
 log = "0.4"
 wgpu = { version = "31.0.1", default-features = false }
 
-[target.'cfg(not(target_vendor = "apple"))'.dependencies]
-# The version wgpu-hal already uses.
+[target.'cfg(all(not(target_vendor = "apple"), not(target_arch = "wasm32")))'.dependencies]
+# The version wgpu-hal already uses. Vulkan interop is desktop-only: on wasm32 the crate builds
+# with its core wgpu API and safe fallbacks instead.
 ash = { version = "0.38", default-features = false }
 wgpu = { version = "31.0.1", default-features = false, features = ["vulkan", "gles"] }
 
@@ -21,8 +22,8 @@ objc2 = { version = "0.6.5", default-features = false }
 objc2-metal = { version = "0.3.2", default-features = false, features = ["MTLDevice"] }
 wgpu = { version = "31.0.1", default-features = false, features = ["metal"] }
 
-[target.'cfg(target_os = "linux")'.dependencies]
-# The versions winit already uses, with the color-management protocol (staging).
+[target.'cfg(all(target_os = "linux", not(target_arch = "wasm32")))'.dependencies]
+# The versions winit already uses, with the color-management protocol (staging). wasm32 has no Wayland.
 wayland-backend = { version = "0.3.10", default-features = false, features = ["client_system"] }
 wayland-client = { version = "0.31.10", default-features = false }
 wayland-protocols = { version = "0.32.8", default-features = false, features = ["client", "staging"] }
