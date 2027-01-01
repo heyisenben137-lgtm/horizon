@@ -99,8 +99,6 @@ pub mod scan;
 #[cfg(not(target_arch = "wasm32"))]
 #[cfg(not(target_arch = "wasm32"))]
 pub mod sdk;
-#[cfg(not(target_arch = "wasm32"))]
-#[cfg(not(target_arch = "wasm32"))]
 // pub mod selection;
 pub mod skipped_data;
 
