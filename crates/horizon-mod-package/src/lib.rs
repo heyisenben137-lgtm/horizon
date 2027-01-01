@@ -16,13 +16,6 @@ pub mod dependencies;
 #[cfg(not(target_arch = "wasm32"))]
 #[cfg(not(target_arch = "wasm32"))]
 pub mod game_identity;
-#[cfg(all(
-    feature = "runtime-process",
-    any(target_os = "linux", target_os = "macos", windows)
-))]
-#[cfg(not(target_arch = "wasm32"))]
-#[cfg(not(target_arch = "wasm32"))]
-// pub mod holder;
 pub mod icon;
 #[cfg(feature = "index")]
 #[cfg(not(target_arch = "wasm32"))]
