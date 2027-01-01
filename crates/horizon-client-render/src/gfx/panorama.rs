@@ -209,6 +209,11 @@ pub(super) struct Panorama {
     cube: Option<(wgpu::TextureView, wgpu::BindGroup)>,
 }
 
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for Panorama {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for Panorama {}
+
 impl Panorama {
     /// Takes over the cube `shown` has on this device, if it is of the same `faces`: the title
     /// goes on without decoding and uploading it again.
