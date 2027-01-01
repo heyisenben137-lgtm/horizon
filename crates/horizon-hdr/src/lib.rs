@@ -13,7 +13,7 @@ pub mod wayland;
 /// Opens a Vulkan device with `VK_EXT_hdr_metadata` too, when the GPU offers
 /// it, so [`set_metadata`] can tell the compositor the real peak brightness.
 /// `None` leaves opening to wgpu.
-#[cfg(all(not(target_vendor = "apple"), not(target_arch = "wasm32"))]
+#[cfg(all(not(target_vendor = "apple"), not(target_arch = "wasm32")))]
 pub fn open_vulkan_device(
     adapter: &wgpu::Adapter,
     desc: &wgpu::DeviceDescriptor<'_>,
@@ -52,7 +52,7 @@ pub fn open_vulkan_device(
 }
 
 /// Whether a desktop GL 4.3+ adapter can submit an indexed indirect list in one call.
-#[cfg(all(not(target_vendor = "apple"), not(target_arch = "wasm32"))]
+#[cfg(all(not(target_vendor = "apple"), not(target_arch = "wasm32")))]
 pub fn gl_multi_draw(adapter: &wgpu::Adapter) -> bool {
     // Safety: only read a cached capability while holding the adapter guard.
     unsafe { adapter.as_hal::<wgpu::hal::api::Gles>() }
@@ -63,7 +63,7 @@ pub fn gl_multi_draw(adapter: &wgpu::Adapter) -> bool {
 /// command: `maxDrawIndirectCount` with the `multiDrawIndirect` feature, 0 without it. Past that,
 /// or without it, wgpu-hal issues one `vkCmdDrawIndexedIndirect` per draw
 /// (`third_party/wgpu-hal/src/vulkan/command.rs`), and wgpu reports neither. `None` off Vulkan.
-#[cfg(all(not(target_vendor = "apple"), not(target_arch = "wasm32"))]
+#[cfg(all(not(target_vendor = "apple"), not(target_arch = "wasm32")))]
 pub fn vulkan_multi_draw_limit(adapter: &wgpu::Adapter) -> Option<u32> {
     use wgpu::hal::api::Vulkan;
     // Safety: only read from here; dropped before wgpu takes the adapter back.
@@ -131,7 +131,7 @@ fn maximize_compilation(_: &wgpu::Device, _: bool) -> bool {
 /// content is BT.709, peaks at `peak` nits and is no darker than `black`. Needs a
 /// device from `open_vulkan_device` and a configured surface; does nothing otherwise.
 pub fn set_metadata(device: &wgpu::Device, surface: &wgpu::Surface<'_>, peak: f32, black: f32) {
-    #[cfg(all(not(target_vendor = "apple"), not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_vendor = "apple"), not(target_arch = "wasm32")))]
     {
         use wgpu::hal::api::Vulkan;
         // Safety: read-only access to handles wgpu keeps alive while these guards live.
@@ -162,7 +162,7 @@ pub fn set_metadata(device: &wgpu::Device, surface: &wgpu::Surface<'_>, peak: f3
     let _ = (device, surface, peak, black);
 }
 
-#[cfg(all(not(target_vendor = "apple"), not(target_arch = "wasm32"))]
+#[cfg(all(not(target_vendor = "apple"), not(target_arch = "wasm32")))]
 fn metadata(peak: f32, black: f32) -> ash::vk::HdrMetadataEXT<'static> {
     let xy = |x, y| ash::vk::XYColorEXT { x, y };
     ash::vk::HdrMetadataEXT::default()
