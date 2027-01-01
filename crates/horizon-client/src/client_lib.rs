@@ -36,12 +36,10 @@ mod test_cwd_isolation {
         );
     }
 }
-#[cfg(not(target_arch = "wasm32"))]
 pub use horizon_client_debug::{
     debug_chart, debug_entries, debug_keys, debug_layout, debug_overlay, debug_subscriber,
     debug_widgets,
 };
-#[cfg(not(target_arch = "wasm32"))]
 pub use horizon_client_perf::{client_perf, perf_net, perf_overlay, profiler_chart, server_perf};
 pub use horizon_client_render::{
     assets, atlas_sources, audio, auth, autotune, ban_notice, bidi, biome, block_edit,
@@ -501,3 +499,6 @@ pub use horizon_items::random_sequences;
 
 #[cfg(test)]
 mod brewing_speed_load_tests;
+
+pub use horizon_client_debug::*;
+pub use horizon_client_perf::*;
