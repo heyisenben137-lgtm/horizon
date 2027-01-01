@@ -1,4 +1,3 @@
-#![cfg(not(target_arch = "wasm32"))]
 use super::{
     FriendData, Presence, PresenceStatus, ResultCode, lock, model::presence_of, parse_friends,
 };
@@ -116,6 +115,14 @@ pub(super) fn send_json(
     body: &str,
     etag: Option<&str>,
 ) -> Result<Answer, Failure> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        return Err(Failure {
+            code: ResultCode::ServiceNotAvailable,
+        });
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
     let bearer = format!("Bearer {}", session.access_token());
     let agent = auth::agent();
     let mut request = match method {
@@ -160,6 +167,7 @@ pub(super) fn send_json(
         retry_after,
         body,
     })
+    }
 }
 
 /// authlib's `MinecraftClient.parseRetryAfter`: whole seconds above zero.

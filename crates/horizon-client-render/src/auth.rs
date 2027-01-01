@@ -83,6 +83,8 @@ impl AuthSession {
     /// Read the session file the launcher wrote and delete it at once. It
     /// must be fresh and, on Unix, readable by its owner only.
     pub fn load(path: &Path) -> Result<Self, String> {
+        #[cfg(target_arch = "wasm32")]
+        return Err("no session file on wasm32".to_owned());
         let meta = std::fs::metadata(path).map_err(|e| format!("{}: {e}", path.display()))?;
         let refuse = |why: &str| {
             let _ = std::fs::remove_file(path);
@@ -332,6 +334,8 @@ static WARMING: Mutex<()> = Mutex::new(());
 /// Open the session service's connection ahead of [`join_server`], in the
 /// background: a join starting means one is likely.
 pub fn warm_session() {
+    #[cfg(target_arch = "wasm32")]
+    return;
     let _ = std::thread::Builder::new()
         .name("Session connect".into())
         .spawn(|| {
@@ -357,6 +361,8 @@ pub fn warm_session() {
 /// `/blockedservers`, which vanilla fetches itself, keeps it open, and `HEAD`
 /// downloads none of the list.
 fn open_connection(join_url: &str) {
+    #[cfg(target_arch = "wasm32")]
+    return;
     let origin_end = join_url
         .find("://")
         .and_then(|i| join_url[i + 3..].find('/').map(|j| i + 3 + j))
@@ -406,6 +412,8 @@ pub fn endpoint(doc: &serde_json::Value, service: &str, name: &str) -> Option<St
 /// attributes call falls back to the offline properties, a failed profile call
 /// to no actions, as vanilla does. Blocks: call it off the main thread.
 pub fn fetch_account_status(session: &AuthSession) -> crate::ban_notice::AccountStatus {
+    #[cfg(target_arch = "wasm32")]
+    return crate::ban_notice::AccountStatus::default();
     use crate::ban_notice::{AccountStatus, parse_profile_actions, parse_properties};
     let Ok(doc) = discovery() else {
         return AccountStatus::default();
@@ -470,6 +478,8 @@ fn with_one_retry(
 /// account is joining the server whose hash is `server_hash`. Horizon tries
 /// twice when the service doesn't answer; vanilla asks the player to.
 pub fn join_server(session: &AuthSession, server_hash: &str) -> Result<(), JoinError> {
+    #[cfg(target_arch = "wasm32")]
+    return Err(JoinError::Unavailable);
     with_one_retry(
         || join_server_once(session, server_hash),
         Duration::from_millis(500),
@@ -602,6 +612,8 @@ pub fn parse_certificates(body: &str) -> Option<ChatKeyPair> {
 /// UserApiService.getKeyPair: the certificates endpoint, POSTed with the
 /// access token.
 pub fn fetch_chat_keys(session: &AuthSession) -> Result<ChatKeyPair, JoinError> {
+    #[cfg(target_arch = "wasm32")]
+    return Err(JoinError::Unavailable);
     let doc = discovery()?;
     let url = endpoint(&doc, "player", "getCertificates").ok_or(JoinError::Unavailable)?;
     let body = match agent()
@@ -719,6 +731,8 @@ const MINECRAFT_PROFILE: &str = "https://api.minecraftservices.com/minecraft/pro
 /// Single-player and integrated servers often send no `textures` property, or
 /// one without the equipped cape; the client asks the profile endpoint once.
 pub fn own_textures(session: &AuthSession) -> Option<crate::skins::Textures> {
+    #[cfg(target_arch = "wasm32")]
+    return None;
     let response = agent()
         .get(MINECRAFT_PROFILE)
         .set("Authorization", &format!("Bearer {}", session.access_token))
@@ -764,6 +778,8 @@ pub fn has_joined(
     server_hash: &str,
     ip: Option<std::net::IpAddr>,
 ) -> Result<Option<JoinedProfile>, JoinError> {
+    #[cfg(target_arch = "wasm32")]
+    return Err(JoinError::Unavailable);
     let doc = discovery()?;
     let url = endpoint(&doc, "session", "verify").ok_or(JoinError::Unavailable)?;
     let mut query = format!(
