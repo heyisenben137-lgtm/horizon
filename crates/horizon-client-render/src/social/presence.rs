@@ -1,4 +1,3 @@
-#[cfg(not(target_arch = "wasm32"))]
 use super::service::post_presence;
 use super::{Presence, PresenceStatus, lock};
 use std::{

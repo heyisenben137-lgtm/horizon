@@ -1,4 +1,3 @@
-#[cfg(not(target_arch = "wasm32"))]
 use super::service::{Failure, Service, fetch_friends, session};
 use super::{FriendData, ResultCode, lock};
 use std::{
