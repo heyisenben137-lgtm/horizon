@@ -94,12 +94,22 @@ impl Pipelines {
     }
 }
 
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for Pipelines {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for Pipelines {}
+
 #[derive(Clone)]
 pub(crate) struct Draw {
     pub instances: wgpu::Buffer,
     pub command: wgpu::Buffer,
     pub radius: f32,
 }
+
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for Draw {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for Draw {}
 
 impl Draw {
     pub fn draw(&self, pass: &mut wgpu::RenderPass<'_>) {

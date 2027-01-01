@@ -901,6 +901,11 @@ struct Built {
     drawn: Drawn,
 }
 
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for Built {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for Built {}
+
 /// The parts of an [`Input`] a build keeps.
 struct Job {
     texture: Arc<Texture>,

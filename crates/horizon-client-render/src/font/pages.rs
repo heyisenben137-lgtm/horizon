@@ -121,6 +121,11 @@ struct Texture {
     gpu: Option<(wgpu::Texture, wgpu::TextureView)>,
 }
 
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for Texture {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for Texture {}
+
 impl Textures {
     fn create(&mut self, kind: PageKind, size: u32) -> u32 {
         self.pages.push(Texture {
