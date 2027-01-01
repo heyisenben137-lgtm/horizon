@@ -1,5 +1,8 @@
+#![cfg(not(target_arch = "wasm32"))]
 //! The GPU pass timers' readings as the capture's `gpu` messages (docs/perf-platform.md §3.5); apart from `perf_capture`, which only Linux has.
+#[cfg(not(target_arch = "wasm32"))]
 use horizon_perf_format::Interner;
+#[cfg(not(target_arch = "wasm32"))]
 use horizon_perf_format::v1::{
     GpuBackend, GpuCounter, GpuCounts, GpuDevice, GpuFragmentUnit, GpuFrame, GpuFrames, GpuPart,
     GpuPartCounts, GpuPartsMode, GpuPass, GpuPassSplit, GpuPasses, GpuSource, Side,

@@ -157,16 +157,16 @@ fn fetch_profile_property_keys() -> Vec<RsaPublicKey> {
 pub fn texture_uris() -> &'static [String] {
     static URIS: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
     URIS.get_or_init(|| {
+        #[cfg(target_arch = "wasm32")]
+        let value = TEXTURE_URIS.map(str::to_owned).to_vec();
         #[cfg(not(target_arch = "wasm32"))]
-        (!OFFLINE.load(std::sync::atomic::Ordering::Relaxed) && crate::auth::discovery_overridden())
+        let value = (!OFFLINE.load(std::sync::atomic::Ordering::Relaxed)
+            && crate::auth::discovery_overridden())
             .then(|| crate::auth::discovery().ok())
             .flatten()
             .and_then(|doc| discovery_texture_uris(&doc))
-            .unwrap_or_else(|| TEXTURE_URIS.map(str::to_owned).to_vec())
-        #[cfg(target_arch = "wasm32")]
-        {
-            TEXTURE_URIS.map(str::to_owned).to_vec()
-        }
+            .unwrap_or_else(|| TEXTURE_URIS.map(str::to_owned).to_vec());
+        value
     })
 }
 
