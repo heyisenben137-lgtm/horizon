@@ -6,10 +6,6 @@ pub const CONFIG_BYTES_MAX: u64 = 32 << 20;
 /// Files and directories combined, including the mod's own directory.
 pub const CONFIG_ENTRIES_MAX: usize = 4096;
 
-#[cfg(not(target_arch = "wasm32"))]
-#[cfg(not(target_arch = "wasm32"))]
-#[cfg(not(target_arch = "wasm32"))]
-#[cfg(not(target_arch = "wasm32"))]
 pub mod content;
 #[cfg(not(target_arch = "wasm32"))]
 #[cfg(not(target_arch = "wasm32"))]
@@ -110,19 +106,12 @@ pub mod sdk;
 #[cfg(not(target_arch = "wasm32"))]
 // pub mod skipped_data;
 
-#[cfg(not(target_arch = "wasm32"))]
 pub use content::Content;
 #[cfg(not(target_arch = "wasm32"))]
 pub use manifest::{Capability, Manifest, Package, find};
 
-// wasm32 stubs
-#[cfg(target_arch = "wasm32")]
-pub mod content {
-    pub static DYE_COLORS: &[&str] = &[];
-    pub struct FluidLook;
-    pub struct FluidModel;
-    pub fn namespaced_id(_id: &str) -> bool { false }
-}
+// wasm32 stubs: the real modules are native-only, but the real `mod_list` is
+// compiled for the web too, so it needs the small surface it reads.
 #[cfg(target_arch = "wasm32")]
 pub mod enabled {
     pub struct EnabledMods;
@@ -192,9 +181,29 @@ pub mod runtime_leases {}
 // compiled for the web too, so it needs the small surface it reads.
 #[cfg(target_arch = "wasm32")]
 pub mod manifest {
+    use std::io::Read;
+
     /// The linear memory cap in MiB, matching the native manifest constant.
     pub const MAX_WASM_MEMORY_MIB: u32 = 4096;
+    /// The manifest's file name in a `.hmod` or a mod folder.
+    pub const MANIFEST: &str = "horizon-mod.toml";
 
+    /// Which installations must carry a package, not the executing host's side.
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+    pub enum Side {
+        /// Local content, not compared with the server's mods when joining.
+        #[default]
+        Client,
+        /// Both installations; the server tells clients which version it expects.
+        Both,
+        /// As a package's side: only the server needs it.
+        Server,
+        /// Both installations run it, but neither needs the other half.
+        BothOptional,
+    }
+
+    /// The manifest fields the wasm32-compiled content code reads; the
+    /// package/native/wasm payloads stay behind the native-only manifest module.
     /// A mod manifest's descriptive fields, as [`crate::mod_list::ModInfo`] reads them.
     #[derive(Clone, Debug, Default)]
     pub struct Manifest {
@@ -208,6 +217,118 @@ pub mod manifest {
         pub homepage: Option<String>,
         pub issues: Option<String>,
         pub default_enabled: bool,
+        pub namespaces: Vec<String>,
+        pub side: Side,
+        pub jar: Vec<()>,
+        pub native: Option<()>,
+        pub wasm: Option<()>,
+        pub wasm_memory_mib: Option<u32>,
+    }
+
+    impl Manifest {
+        /// The mod's id and the namespaces it adds to.
+        pub fn owned_namespaces(&self) -> impl Iterator<Item = &str> {
+            std::iter::once(self.id.as_str()).chain(self.namespaces.iter().map(String::as_str))
+        }
+    }
+
+    /// Why `name` is no plain relative path every platform writes as the file it names.
+    pub(crate) fn path_problem(name: &str) -> Option<&'static str> {
+        if !name.is_ascii() {
+            return Some("entry names must be ASCII");
+        }
+        if name.starts_with('/') || name.contains(['\\', ':']) {
+            return Some("entry names are relative and separated by `/`");
+        }
+        name.split('/').find_map(|part| {
+            if part.is_empty() || part == "." || part == ".." {
+                Some("entry names have no empty, `.` or `..` parts")
+            } else {
+                part_problem(part)
+            }
+        })
+    }
+
+    /// Why a path part names another file, or none, on some platform: a trailing dot
+    /// or space (Windows drops them), a `~` (NTFS short names), a Windows device
+    /// name whatever its case or extension, or more than 255 bytes.
+    pub(crate) fn part_problem(part: &str) -> Option<&'static str> {
+        let stem = part.split('.').next().unwrap_or(part).trim_end_matches(' ');
+        let stem = stem.to_ascii_lowercase();
+        let superscript = ["com", "lpt"].iter().any(|device| {
+            stem.strip_prefix(device)
+                .is_some_and(|n| ["¹", "²", "³"].contains(&n))
+        });
+        if part.ends_with(['.', ' ']) {
+            Some("no part of an entry name may end in a dot or space, which Windows drops")
+        } else if part.contains('~') {
+            Some("entry names may not hold `~`, which Windows short names use")
+        } else if reserved_mod_id(&stem) || superscript {
+            Some("no part of an entry name may be a Windows device name")
+        } else if part.len() > 255 {
+            Some("no part of an entry name may be longer than 255 bytes")
+        } else {
+            None
+        }
+    }
+
+    fn reserved_mod_id(id: &str) -> bool {
+        matches!(id, "con" | "prn" | "aux" | "nul")
+            || (id.len() == 4
+                && (id.starts_with("com") || id.starts_with("lpt"))
+                && matches!(id.as_bytes()[3], b'1'..=b'9'))
+    }
+
+    /// The shared content-file boundary on wasm32: refuse a type/mode and an
+    /// executable header before a caller reads the bytes.
+    pub(crate) fn check_file<R: Read>(
+        name: &str,
+        mode: u32,
+        open: impl FnOnce() -> std::io::Result<R>,
+    ) -> Result<(), String> {
+        if !matches!(mode & 0o170000, 0 | 0o100000) {
+            return Err(format!("{name}: unsupported file type"));
+        }
+        let extension = name
+            .rsplit(['/', '\\'])
+            .next()
+            .and_then(|n| n.rsplit_once('.'));
+        let executable = extension.is_some_and(|(_, ext)| {
+            [
+                "wasm", "exe", "dll", "so", "dylib", "class", "jar", "com", "bat", "cmd", "ps1",
+            ]
+            .iter()
+            .any(|kind| ext.eq_ignore_ascii_case(kind))
+        });
+        if executable || mode & 0o111 != 0 {
+            return Err(format!("{name}: executable content files are not allowed"));
+        }
+        let mut file = open().map_err(|e| format!("{name}: {e}"))?;
+        let mut header = [0u8; 4];
+        let mut read = 0;
+        while read < header.len() {
+            let size = file.read(&mut header[read..]).map_err(|e| format!("{name}: {e}"))?;
+            if size == 0 {
+                break;
+            }
+            read += size;
+        }
+        let executable = matches!(
+            &header,
+            b"\0asm"
+                | b"\x7fELF"
+                | b"\xfe\xed\xfa\xce"
+                | b"\xce\xfa\xed\xfe"
+                | b"\xfe\xed\xfa\xcf"
+                | b"\xcf\xfa\xed\xfe"
+                | b"\xca\xfe\xba\xbe"
+                | b"\xbe\xba\xfe\xca"
+        ) || header.starts_with(b"MZ")
+            || (header.starts_with(b"#!") && header[2] != b'[');
+        if executable {
+            return Err(format!("{name}: executable content files are not allowed"));
+        }
+        Ok(())
     }
 }
 #[cfg(target_arch = "wasm32")]

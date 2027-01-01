@@ -34,6 +34,7 @@ pub(crate) mod ureq {
     }
 
     /// A stand-in response: empty, never successful.
+    #[derive(Debug)]
     pub struct Response;
 
     impl Response {
@@ -52,6 +53,7 @@ pub(crate) mod ureq {
     }
 
     /// A stand-in request: every call fails before touching the network.
+    #[derive(Debug)]
     pub struct Request;
 
     impl Request {
