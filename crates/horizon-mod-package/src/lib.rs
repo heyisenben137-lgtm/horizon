@@ -52,11 +52,7 @@ pub mod mixins_tool;
 pub mod mod_list;
 #[cfg(not(target_arch = "wasm32"))]
 #[cfg(not(target_arch = "wasm32"))]
-#[cfg(not(target_arch = "wasm32"))]
 pub mod modpack;
-#[cfg(all(feature = "runtime-process", not(target_arch = "wasm32")))]
-#[cfg(not(target_arch = "wasm32"))]
-#[cfg(not(target_arch = "wasm32"))]
 // pub mod output;
 pub mod packages;
 #[cfg(not(target_arch = "wasm32"))]
