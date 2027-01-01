@@ -117,7 +117,7 @@ pub mod selection {
             Ok(Self::default())
         }
     }
-    #[derive(Clone, Debug)]
+    #[derive(Clone)]
     pub struct SelectedPackage {
         pub path: std::path::PathBuf,
         pub package: std::sync::Arc<crate::Package>,
