@@ -9,3 +9,6 @@ fn main() {
     )
     .expect("writing ingredient test modules");
 }
+
+pub use horizon_client_debug::*;
+pub use horizon_client_perf::*;
