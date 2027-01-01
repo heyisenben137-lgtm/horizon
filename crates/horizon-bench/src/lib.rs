@@ -277,7 +277,10 @@ pub struct Report {
 impl Report {
     /// An empty report for this machine, created now.
     pub fn new(kind: Kind, app: App) -> Report {
-        Self::with_hardware(kind, app, Hardware::detect())
+        #[cfg(not(target_arch = "wasm32"))]
+    { Self::with_hardware(kind, app, Hardware::detect()) }
+    #[cfg(target_arch = "wasm32")]
+    { Self::with_hardware(kind, app, Hardware::default()) }
     }
 
     /// Starts a report using supplied hardware, without running system probes.
