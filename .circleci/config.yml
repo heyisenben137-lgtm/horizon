@@ -26,7 +26,7 @@ jobs:
               wasm-pack build crates/horizon-client --dev --target web --out-dir ../../web/pkg -- --no-default-features
               cd web && zip -r ../horizon-web.zip .
             else
-              grep -B 1 -A 4 "error\[E" build.log | head -n 80 > errors.txt || tail -n 80 build.log > errors.txt
+              grep -n -C 2 "^error" build.log | head -n 100 > errors.txt || tail -n 100 build.log > errors.txt
               exit 1
             fi
       - save_cache:

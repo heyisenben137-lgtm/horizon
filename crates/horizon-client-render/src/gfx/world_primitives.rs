@@ -94,6 +94,15 @@ pub struct WorldPrimitives {
     pub(super) pipelines: super::mod_pipelines::ModPipelines,
 }
 
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for WorldPrimitives {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for WorldPrimitives {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for AtlasGroup {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for AtlasGroup {}
+
 struct AtlasGroup {
     view: wgpu::TextureView,
     group: wgpu::BindGroup,
