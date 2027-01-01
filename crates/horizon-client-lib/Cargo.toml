@@ -16,6 +16,8 @@ horizon-game-discovery = { path = "../horizon-game-discovery" }
 path = "../horizon-client/src/client_lib.rs"
 
 [dependencies]
+horizon-client-debug = { path = "../horizon-client-debug" }
+horizon-client-perf = { path = "../horizon-client-perf" }
 horizon-guest-stack = { path = "../horizon-guest-stack" }
 horizon-mod-api-macros = { path = "../horizon-mod-api-macros" }
 horizon-hooks = { path = "../horizon-hooks" }
@@ -109,9 +111,7 @@ mio = { version = "1.2.4", features = ["os-poll", "net"] }
 # Platform sockets (epoll/kqueue/AFD), native only.
 socket2 = { version = "0.6.7", features = ["all"] }
 # The F3 debug overlay and performance captures: pulls rustix/errno via build deps, gated out on wasm32.
-horizon-client-debug = { path = "../horizon-client-debug" }
 # Performance captures and health recording: pulls rustix/errno via build deps, gated out on wasm32.
-horizon-client-perf = { path = "../horizon-client-perf" }
 # The .hzperf capture format and writer (docs/perf-platform.md): pulls rustix/errno via build deps,
 # gated out on wasm32.
 horizon-perf-format = { path = "../horizon-perf-format" }

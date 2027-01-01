@@ -500,5 +500,3 @@ pub use horizon_items::random_sequences;
 #[cfg(test)]
 mod brewing_speed_load_tests;
 
-pub use horizon_client_debug::*;
-pub use horizon_client_perf::*;
