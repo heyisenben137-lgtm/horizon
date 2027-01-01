@@ -298,7 +298,9 @@ const POOL_LIFE: Duration = Duration::from_secs(60);
 
 /// An agent every request of one kind goes through, so connections (and their TLS handshakes)
 /// are reused. A new one takes its place each [`POOL_LIFE`].
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) struct SharedAgent(Mutex<Option<(ureq::Agent, Instant)>>);
+#[cfg(not(target_arch = "wasm32"))]
 impl SharedAgent {
     pub(crate) const fn new() -> Self {
         Self(Mutex::new(None))
@@ -322,6 +324,7 @@ impl SharedAgent {
 }
 
 /// The account and session services' shared agent.
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn agent() -> ureq::Agent {
     static AGENT: SharedAgent = SharedAgent::new();
     AGENT.get(&format!("Horizon/{}", horizon_core::release::VERSION), 8)

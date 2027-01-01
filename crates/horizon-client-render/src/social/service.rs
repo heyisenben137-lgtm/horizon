@@ -181,6 +181,7 @@ fn parse_retry_after(value: &str) -> Option<Duration> {
 }
 
 /// `MinecraftServicesFriendsService.handleHttpError`.
+#[cfg(not(target_arch = "wasm32"))]
 fn http_error(error: ureq::Error) -> Failure {
     let code = match error {
         ureq::Error::Status(status, _) => match status {
