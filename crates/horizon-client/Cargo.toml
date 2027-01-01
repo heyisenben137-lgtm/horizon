@@ -46,20 +46,15 @@ horizon-optifine = { path = "../horizon-optifine" }
 horizon-threads = { path = "../horizon-threads" }
 # server.properties, eula.txt and the user lists, shared with horizon-server.
 horizon-server-files = { path = "../horizon-server-files" }
-# horizon-perf-format pulls rustix/errno via build deps; not needed on wasm32.
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# World data, protocol and mod packages: the wasm client uses them too, not just native.
 horizon-world = { path = "../horizon-world" }
 horizon-protocol = { path = "../horizon-protocol" }
-# The JDK's clock, for the LAN host's random seed and the probes.
-horizon-java-properties = { path = "../horizon-java-properties" }
 # The dedicated server's anticheat, off unless server.toml's [anticheat] turns it on (docs/anticheat.md).
 horizon-anticheat = { path = "../horizon-anticheat" }
 # Shader packs: reading them and turning their GLSL into naga modules.
 horizon-shaders = { path = "../horizon-shaders" }
 # Horizon's own shader packs: the format, the stages and the check (docs/shaders.md).
 horizon-shader-api = { path = "../horizon-shader-api" }
-# Play with Friends: invite codes and their tunnel; the `friends` feature.
-horizon-friends = { path = "../horizon-friends", optional = true }
 # The narrator (GameNarrator): text-to-speech of chat, system messages and screens.
 horizon-narrator = { path = "../horizon-narrator" }
 # Horizon mods: sandboxed WebAssembly components, off unless installed and turned on (docs/modding/src/how-to/content-mods.md).
@@ -67,40 +62,33 @@ horizon-narrator = { path = "../horizon-narrator" }
 # Keep `horizon-mod-package` features aligned with `horizon-client-lib` so alternating client and
 # client-lib builds/tests unify the same dependency set and reuse compiled artifacts.
 horizon-mod-package = { path = "../horizon-mod-package", default-features = false, features = ["index", "junction", "runtime-process"] }
-# The F3 debug overlay and performance captures: pulls rustix/errno via build deps, gated out on wasm32.
-horizon-client-debug = { path = "../horizon-client-debug" }
-horizon-client-perf = { path = "../horizon-client-perf" }
 wgpu = { version = "31.0.1", default-features = false, features = ["std", "vulkan", "metal", "wgsl", "naga-ir", "webgpu", "webgl", "fragile-send-sync-non-atomic-wasm"] }
-pollster = "0.4"
 bytemuck = { version = "1.24", features = ["derive"] }
 glam = "0.30"
 png = "0.18"
-sha2 = "0.10.9"
-# Server resource packs are checked and cached by their SHA-1, as vanilla does.
-sha1 = "0.10"
-# server.toml's [combat], which the dedicated server reads itself.
-toml = "1.1"
-# hlsl-out: the gfx.rs tests translate every shader as wgpu's DirectX 12 backend does. A normal feature,
-# not a dev-dependency's, so builds, tests and examples share one build of naga, wgpu and this crate.
-naga = { version = "31.0.1", features = ["wgsl-in", "hlsl-out"] }
-ab_glyph = "0.2.32"
 chrono = { version = "0.4.42", default-features = false, features = ["clock", "std"] }
-flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs", "runtime_detection"] }
 # Machine and process probes for benchmark and dedicated-server performance reports.
 horizon-system = { path = "../horizon-system" }
-# Opt-in data collection: the game keeps, the launcher sends (docs/telemetry.md). The
-# anonymous "I'm playing" ping is the Horizon layer's (`horizon-heartbeat`, in the official executable).
-horizon-telemetry = { path = "../horizon-telemetry", default-features = false }
-horizon-bench = { path = "../horizon-bench" }
-crc32fast = "1"
 zip = { version = "9.1.3", default-features = false, features = ["deflate"] }
+# Perf report wire format: the counters/gauges the client records.
+horizon-perf-format = { path = "../horizon-perf-format" }
+
+# Native-only client deps: the JDK clock, the native debug/perf overlays, the friends tunnel,
+# controllers, and blocking TCP/TLS or file APIs with no wasm32 backend.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# The JDK's clock, for the LAN host's random seed and the probes.
+horizon-java-properties = { path = "../horizon-java-properties" }
+# Play with Friends: invite codes and their tunnel; the `friends` feature.
+horizon-friends = { path = "../horizon-friends", optional = true }
+# The F3 debug overlay and performance captures: pulls rustix/errno via build deps, gated out on wasm32.
+horizon-client-debug = { path = "../horizon-client-debug" }
+horizon-client-perf = { path = "../horizon-client-perf" }
 # Controllers (evdev + libudev on Linux, IOKit on macOS, Windows.Gaming.Input); the `controllers` feature.
 gilrs = { version = "0.11", optional = true }
 sdl3 = { version = "0.23.0", default-features = false, features = ["build-from-source-static", "build-from-source-unix-console", "static-link"], optional = true }
 # The DualSense's rumble, adaptive triggers and lights, and an Xbox One pad's impulse triggers,
 # over HID (gilrs only reads them).
 horizon-dualsense = { path = "../horizon-dualsense", optional = true }
-# getrandom 0.2 (transitive via ring/rustls) needs the "js" feature on wasm32.
 # HTTPS to the Minecraft services (online-mode session join).
 # Not available on wasm32 (blocking TCP/TLS): gated out, sources using them are cfg-guarded.
 ureq = { version = "2", default-features = false, features = ["tls"] }
@@ -110,6 +98,22 @@ fs4 = { version = "1.1.0", default-features = false, features = ["sync"] }
 # Mod file roots are descriptor-bound: no symlink race can leave a mod's area.
 cap-std = "3"
 cap-fs-ext = "3"
+pollster = "0.4"
+sha2 = "0.10.9"
+# Server resource packs are checked and cached by their SHA-1, as vanilla does.
+sha1 = "0.10"
+# server.toml's [combat], which the dedicated server reads itself.
+toml = "1.1"
+# hlsl-out: the gfx.rs tests translate every shader as wgpu's DirectX 12 backend does. A normal feature,
+# not a dev-dependency's, so builds, tests and examples share one build of naga, wgpu and this crate.
+naga = { version = "31.0.1", features = ["wgsl-in", "hlsl-out"] }
+ab_glyph = "0.2.32"
+flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs", "runtime_detection"] }
+# Opt-in data collection: the game keeps, the launcher sends (docs/telemetry.md). The
+# anonymous "I'm playing" ping is the Horizon layer's (`horizon-heartbeat`, in the official executable).
+horizon-telemetry = { path = "../horizon-telemetry", default-features = false }
+horizon-bench = { path = "../horizon-bench" }
+crc32fast = "1"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 getrandom = { version = "0.2", features = ["js"] }

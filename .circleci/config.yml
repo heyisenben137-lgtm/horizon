@@ -27,7 +27,7 @@ jobs:
               wasm-bindgen target/wasm32-unknown-unknown/debug/horizon_client.wasm --target web --out-dir web/pkg
               cd web && zip -r ../horizon-web.zip .
             else
-              sed -r 's/\x1B\[[0-9;]*[mK]//g' build.log | awk '/^error/{p=1; c=0} /^warning/{p=0} p && c<6 {print; c++}' | head -n 250 > errors.txt
+              sed -r 's/\x1B\[[0-9;]*[mK]//g' build.log > errors.txt
               exit 1
             fi
       - save_cache:

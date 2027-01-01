@@ -152,7 +152,17 @@ impl NativeLifecycle {
         self.http = from.http.clone();
         self.client_http = from.client_http.clone();
         #[cfg(not(target_arch = "wasm32"))]
+        let _ = self.share_websocket(from);
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn share_websocket(&mut self, from: &NativeLifecycle) {
         self.websocket = from.websocket.clone();
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn clear_websocket(&mut self) {
+        self.websocket.clear();
     }
 
     /// The open starts: a fresh process-wide epoch, never reused.
@@ -163,7 +173,7 @@ impl NativeLifecycle {
         self.http.clear();
         self.client_http.clear();
         #[cfg(not(target_arch = "wasm32"))]
-        self.websocket.clear();
+        let _ = self.clear_websocket();
         self.attempt = Some(OpenAttempt {
             authority,
             epoch,
@@ -195,7 +205,7 @@ impl NativeLifecycle {
         self.http.clear();
         self.client_http.clear();
         #[cfg(not(target_arch = "wasm32"))]
-        self.websocket.clear();
+        let _ = self.clear_websocket();
         context
     }
 
@@ -217,7 +227,7 @@ impl NativeLifecycle {
         self.http.clear();
         self.client_http.clear();
         #[cfg(not(target_arch = "wasm32"))]
-        self.websocket.clear();
+        let _ = self.clear_websocket();
         context
     }
 
@@ -233,7 +243,7 @@ impl NativeLifecycle {
         self.http.clear();
         self.client_http.clear();
         #[cfg(not(target_arch = "wasm32"))]
-        self.websocket.clear();
+        let _ = self.clear_websocket();
         context
     }
 
