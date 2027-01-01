@@ -17,7 +17,7 @@ jobs:
             rustup update stable
             rustup default stable
             rustup target add wasm32-unknown-unknown
-            curl -L "https://github.com0.2.130/wasm-bindgen-0.2.130-x86_64-unknown-linux-musl.tar.gz" | tar -xz --strip-components=1 -C /usr/local/bin --wildcards "*/wasm-bindgen" || cargo install wasm-bindgen-cli --version 0.2.130 --locked
+            curl -fL "https://github.com/rustwasm/wasm-bindgen/releases/download/0.2.130/wasm-bindgen-0.2.130-x86_64-unknown-linux-musl.tar.gz" | tar -xz --strip-components=1 -C /usr/local/bin --wildcards "*/wasm-bindgen" || cargo install wasm-bindgen-cli --version 0.2.130 --locked
       - run:
           name: Build WASM and Package
           command: |
