@@ -36,7 +36,7 @@ pub use game::mob_tick_bench;
 #[doc(hidden)]
 pub use game::structures_bench;
 #[cfg(target_arch = "wasm32")]
-#[wasm_bindgen(start)]
+#[wasm_bindgen::prelude::wasm_bindgen(start)]
 pub fn wasm_main() {
     console_error_panic_hook::set_once();
     wasm_bindgen::prelude::log::console_error!("Horizon wasm entry started");

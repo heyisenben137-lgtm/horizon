@@ -19,6 +19,7 @@ horizon-mod-api-gen = { path = "../horizon-mod-api-gen" }
 winresource = "0.1"
 
 [dependencies]
+log = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1.0.151", features = ["raw_value"] }
 horizon-guest-stack = { path = "../horizon-guest-stack" }
@@ -83,7 +84,6 @@ toml = "1.1"
 # not a dev-dependency's, so builds, tests and examples share one build of naga, wgpu and this crate.
 naga = { version = "31.0.1", features = ["wgsl-in", "hlsl-out"] }
 ab_glyph = "0.2.32"
-log = "0.4"
 chrono = { version = "0.4.42", default-features = false, features = ["clock", "std"] }
 flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs", "runtime_detection"] }
 # Machine and process probes for benchmark and dedicated-server performance reports.
