@@ -60,5 +60,7 @@ mod test_cwd_isolation {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub use horizon_client_debug::*;
+#[cfg(not(target_arch = "wasm32"))]
 pub use horizon_client_perf::*;
