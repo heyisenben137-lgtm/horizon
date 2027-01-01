@@ -31,7 +31,10 @@ pub(super) struct SystemProbe {
 impl SystemProbe {
     pub(super) fn read(&mut self, t: f64, counts: WorldCounts) -> Gauges {
         let pid = std::process::id();
+        #[cfg(not(target_arch = "wasm32"))]
         let cpu_s = horizon_bench::cpu_seconds(pid);
+        #[cfg(target_arch = "wasm32")]
+        let cpu_s = Default::default();
         let stat = std::fs::read_to_string("/proc/stat")
             .ok()
             .and_then(|s| parse_cpu_stat(&s));
@@ -154,13 +157,13 @@ static HARDWARE: OnceLock<horizon_bench::Hardware> = OnceLock::new();
 /// Describes the hardware on a thread of its own: the probes run commands, which the tick must not wait for.
 pub fn warm_hardware() {
     std::thread::spawn(|| {
-        HARDWARE.get_or_init(horizon_bench::Hardware::detect);
+        #[cfg(not(target_arch = "wasm32"))] { HARDWARE.get_or_init(horizon_bench::Hardware::detect) } #[cfg(target_arch = "wasm32")] { HARDWARE.get_or_init(horizon_bench::Hardware::default) };
     });
 }
 
 /// The hardware, described now if nothing has yet: the probes run commands, so not on a tick.
 pub fn hardware_now() -> &'static horizon_bench::Hardware {
-    HARDWARE.get_or_init(horizon_bench::Hardware::detect)
+    #[cfg(not(target_arch = "wasm32"))] { HARDWARE.get_or_init(horizon_bench::Hardware::detect) } #[cfg(target_arch = "wasm32")] { HARDWARE.get_or_init(horizon_bench::Hardware::default) }
 }
 
 /// The hardware, once `warm_hardware` has described it.
