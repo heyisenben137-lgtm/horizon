@@ -925,6 +925,7 @@ impl Title {
     /// Create New World's Create: a local world normally; while the Realms screen's
     /// Generate New World tile asked for the screen, its settings go back to that screen
     /// and upload there (`RealmsCreateWorldFlow.createWorld`), no local world made.
+    #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn create_or_upload(&mut self) -> Action {
         // Cloned, not taken: the request is consumed only when the Realms
         // transition is admitted (see `PendingRealmsCreate::Upload`).
@@ -1007,6 +1008,14 @@ impl Title {
             Some(PendingRealmsCreate::Upload { request, world }),
         );
         Action::None
+    }
+    /// wasm32 twin of `create_or_upload`: Realms is native-only, so a create
+    /// opened from a Realm (unreachable there) creates a local world instead of
+    /// uploading. Native builds keep the real flow above.
+    #[cfg(target_arch = "wasm32")]
+    pub(super) fn create_or_upload(&mut self) -> Action {
+        let _ = self.realms_create.clone();
+        self.create_action()
     }
     /// The folder a new world named `name` gets (`findResultFolder`).
     pub(super) fn target_folder(&self, name: &str) -> String {

@@ -437,10 +437,11 @@ impl Game<'_> {
         state.packs.connect(Prompt::for_server(setting));
         // GetServerDetailsTask.scheduleResourcePackDownload: the Realm's own pack, which the
         // player agreed to before connecting (`allowServerPacks`, then `pushPack`).
+        #[cfg(not(target_arch = "wasm32"))]
         if let Some(pack) = horizon_client::realms::take_pending_pack(address) {
             state.packs.allow();
             state.packs.push(pack.id, &pack.url, parse_sha1(&pack.hash));
-        }
+        };
     }
     /// `Minecraft.clearDownloadedResourcePacks`: every server pack goes at once.
     pub(super) fn server_packs_disconnect(&mut self) {

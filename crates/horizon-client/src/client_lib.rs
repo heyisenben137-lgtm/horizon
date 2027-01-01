@@ -177,7 +177,241 @@ pub mod projectiles;
 pub mod raid;
 pub mod random_tick_sections;
 pub mod raw_payloads;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod realms;
+#[cfg(target_arch = "wasm32")]
+pub mod realms {
+    //! wasm32: Realms is native-only (the Minecraft Realms service and the
+    //! native socket path are absent), so the title never enters a Realms
+    //! screen. The types and the `Screen` methods the title still names are
+    //! inert placeholders returning their empty/default values.
+    //!
+    //! Native builds use the real `realms` module instead (the
+    //! `#[cfg(not(target_arch = "wasm32"))]` above); this stub is not built there.
+
+    use std::path::PathBuf;
+    use std::time::Instant;
+
+    use crate::hud::{HudAtlas, HudBatch};
+
+    /// The player-list column a focus can land on. The real enum has exactly
+    /// these two, which is what the title's arrow-key match arms on.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum PlayerColumn {
+        Operator,
+        Remove,
+    }
+
+    /// `RealmsResetWorldScreen`'s Generate New World request: the Realm and slot
+    /// the new world is uploaded into. Native-only payload.
+    #[derive(Clone, Debug)]
+    pub struct CreateWorldRequest;
+
+    /// The world description Create New World built for the Realm upload.
+    #[derive(Clone, Debug)]
+    pub struct CreatedWorld;
+
+    /// What a Realms screen asks the title to do next.
+    #[derive(Clone, Debug)]
+    pub enum Outcome {
+        None,
+        Back,
+        Connect(String),
+        OpenUri(String),
+        Copy(String),
+        CreateWorld(CreateWorldRequest),
+    }
+
+    /// Inert stand-in for `realms::Screen`: every entry point the title calls
+    /// exists and returns its default, so the title compiles on wasm32. No code
+    /// builds a `Mode::Realms` there (the entry points are cfg-gated), so
+    /// nothing observable goes through these.
+    #[derive(Clone, Debug)]
+    pub struct Screen;
+
+    impl Screen {
+        pub fn with_saves(_saves: Option<PathBuf>) -> Self {
+            Self
+        }
+
+        pub fn from_title(_saves: Option<PathBuf>) -> Self {
+            Self
+        }
+
+        pub fn poll(&mut self) -> Outcome {
+            Outcome::None
+        }
+
+        pub fn escape(&mut self) -> bool {
+            false
+        }
+
+        pub fn players_tab_ready(&self) -> bool {
+            false
+        }
+
+        pub fn players_list_focused(&self) -> bool {
+            false
+        }
+
+        pub fn focused_player_column(&self) -> Option<PlayerColumn> {
+            None
+        }
+
+        pub fn clear_players_focus(&mut self) {}
+
+        pub fn focus_player_at(
+            &mut self,
+            _cursor: (f32, f32),
+            _size: (f32, f32),
+        ) -> Option<[f32; 4]> {
+            None
+        }
+
+        pub fn focused_player_rect(&self, _size: (f32, f32)) -> Option<[f32; 4]> {
+            None
+        }
+
+        pub fn move_player_focus(
+            &mut self,
+            _key: winit::keyboard::KeyCode,
+            _size: (f32, f32),
+        ) -> bool {
+            false
+        }
+
+        pub fn activate_player_focus(&mut self) -> Option<Outcome> {
+            None
+        }
+
+        pub fn enter_player_focus(
+            &mut self,
+            _from_bottom: bool,
+            _column: PlayerColumn,
+            _size: (f32, f32),
+        ) -> bool {
+            false
+        }
+
+        pub fn tab_player_focus(&mut self, _reverse: bool, _size: (f32, f32)) -> bool {
+            false
+        }
+
+        pub fn pdp_arrow(&mut self, _up: bool) -> bool {
+            false
+        }
+
+        pub fn main_arrow(&mut self, _up: bool) -> bool {
+            false
+        }
+
+        pub fn list_stop(&self) -> bool {
+            false
+        }
+
+        pub fn activate_selected(&mut self) -> Outcome {
+            Outcome::None
+        }
+
+        pub fn take_list_click(&mut self) -> bool {
+            false
+        }
+
+        pub fn reset_tile_at(
+            &self,
+            _x: f32,
+            _y: f32,
+            _size: (f32, f32),
+        ) -> Option<usize> {
+            None
+        }
+
+        pub fn player_control_at(&self, _cursor: (f32, f32), _size: (f32, f32)) -> Option<()> {
+            None
+        }
+
+        pub fn click(
+            &mut self,
+            _hit: Option<u8>,
+            _x: f32,
+            _y: f32,
+            _size: (f32, f32),
+        ) -> Outcome {
+            Outcome::None
+        }
+
+        pub fn tab_key(
+            &mut self,
+            _key: winit::keyboard::KeyCode,
+            _ctrl: bool,
+            _shift: bool,
+        ) -> Option<bool> {
+            None
+        }
+
+        pub fn drag(&mut self, _cursor: (f32, f32), _size: (f32, f32)) {}
+
+        pub fn release(&mut self) -> bool {
+            false
+        }
+
+        pub fn wheel(&mut self, _delta: f32, _cursor: (f32, f32), _size: (f32, f32)) {}
+
+        pub fn focused_text(&mut self) -> Option<(crate::clipboard::FieldId, &mut String, usize)> {
+            None
+        }
+
+        pub fn focused_box(&self, _size: (f32, f32)) -> Option<[f32; 4]> {
+            None
+        }
+
+        pub fn buttons(
+            &self,
+            _w: f32,
+            _h: f32,
+        ) -> Vec<(f32, f32, f32, String, bool, u8, Option<(&'static str, f32)>)> {
+            Vec::new()
+        }
+
+        pub fn narration(&self) -> Option<String> {
+            None
+        }
+
+        pub fn draw(
+            &self,
+            _batch: &mut HudBatch,
+            _atlas: &HudAtlas,
+            _caret: &mut crate::ui::Caret,
+            _focused_at: Instant,
+            _cursor: (f32, f32),
+            _w: f32,
+            _h: f32,
+            _list_focused: bool,
+            _phases: &mut dyn FnMut(crate::screen_draw::RenderPhase, &mut HudBatch),
+        ) {
+        }
+
+        pub fn draw_header_badges(&self, _atlas: &HudAtlas, _batch: &mut HudBatch, _w: f32) {}
+
+        pub fn draw_tooltip(
+            &self,
+            _atlas: &HudAtlas,
+            _batch: &mut HudBatch,
+            _cursor: (f32, f32),
+            _size: (f32, f32),
+        ) {
+        }
+
+        pub fn cancel_create_world(&mut self, _request: CreateWorldRequest) {}
+
+        pub fn start_create_world_upload(
+            &mut self,
+            _request: CreateWorldRequest,
+            _world: CreatedWorld,
+        ) {
+        }
+    }
+}
 pub mod recipe_book;
 pub mod recipe_book_screen;
 pub mod reconnect;

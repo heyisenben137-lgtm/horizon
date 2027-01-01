@@ -217,6 +217,7 @@ impl Title {
         row
     }
     pub(super) fn cancel_create(&mut self) {
+        #[cfg(not(target_arch = "wasm32"))]
         if let Some(request) = self.realms_create.clone() {
             // `CreateWorldScreen.openFresh`'s cancel: the screen the reset screen was
             // opened from (the configuration screen, or the list for a new Realm).
@@ -723,9 +724,18 @@ impl Title {
     /// the player joined from. Its `lastScreen` is not the screen showing, so
     /// `redirectToPdpIfNoRealms` stays off. Through `set_mode`: a gated title asks for it.
     pub(super) fn open_realms_after_disconnect(&mut self) {
-        self.set_mode(Mode::Realms(crate::realms::Screen::with_saves(Some(
-            self.saves.clone(),
-        ))));
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.set_mode(Mode::Realms(crate::realms::Screen::with_saves(Some(
+                self.saves.clone(),
+            ))));
+        };
+        #[cfg(target_arch = "wasm32")]
+        {
+            // Realms is native-only: a disconnected Realm's back lands on the
+            // title's main screen instead of entering a stubbed screen.
+            self.set_mode(Mode::Main);
+        };
     }
     /// The account fetches vanilla starts in `Minecraft`'s constructor
     /// (`userPropertiesFuture`, `profileFuture`), run once per launch on a thread, only

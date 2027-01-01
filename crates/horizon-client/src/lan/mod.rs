@@ -49,6 +49,238 @@ pub mod hub;
 pub mod import;
 #[cfg(not(target_arch = "wasm32"))]
 mod io_pool;
+#[cfg(target_arch = "wasm32")]
+mod io_pool {
+    //! wasm32 stand-in for the native network-thread pool in `io_pool.rs`.
+    //!
+    //! `io_pool.rs` is native-only: it owns the mio poll, one thread per core,
+    //! the sockets and the disconnect counter. wasm32 has none of those, and
+    //! `lan` never hosts on wasm32 (`Lan::start_with`/`listen` return an
+    //! unsupported error), so this exists only to let the pure connection logic
+    //! in `conn` compile: an outbox that drops what it is given, a session that
+    //! is closed when adopted, and the same budget arithmetic. Nothing in here
+    //! runs on wasm32.
+    use super::Body;
+    use horizon_protocol::connection::{ConnReader, ConnWriter, Socket};
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+    use std::sync::Arc;
+    use std::time::{Duration, Instant};
+
+    /// The native pool's bound; the wasm32 outbox has no thread, so it only
+    /// keeps the reservation arithmetic identical.
+    pub(super) const MAX_PENDING: usize = 96 << 20;
+
+    /// How an outbox ends, after the bodies queued before.
+    #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+    pub(super) enum End {
+        /// Write everything queued (a disconnect last), then close.
+        Disconnect,
+        /// Close now: what is queued is dropped.
+        Close,
+    }
+
+    /// What becomes of a connection after one of its packets.
+    pub(super) enum Verdict {
+        Go,
+        /// Backpressure: pause reads until the deferred packet fits the ingress budget.
+        Defer,
+        /// Close it now, for this reason.
+        Close(String),
+        /// Send this body (a disconnect) after what is queued, then close, for this reason.
+        Kick(String, Vec<u8>),
+    }
+
+    /// The play state's side of a connection (conn.rs's `PlayConn`).
+    pub(super) trait Session: Send {
+        #[cfg(feature = "wire-fixture")]
+        fn fixture_ordinal(&self) -> Option<u64> {
+            None
+        }
+        /// A packet arrived.
+        fn packet(&mut self, id: i32, payload: Vec<u8>) -> Verdict;
+        /// Retry an already-decoded packet deferred by ingress backpressure.
+        fn flush_deferred(&mut self) -> Verdict {
+            Verdict::Go
+        }
+        /// A packet to send of its own accord now (a keep-alive).
+        fn tick(&mut self, now: Instant) -> Option<Vec<u8>>;
+        /// The connection is ending, for this reason: no packet arrives after it.
+        fn left(&mut self, reason: String);
+        /// The connection is closed, after [`Self::left`].
+        fn closed(&mut self);
+    }
+
+    /// The pending-byte counters an outbox charges, as the native one splits
+    /// them so an unbounded memory connection is not capped by the same budget.
+    #[derive(Default)]
+    pub(super) struct Pending {
+        total: Arc<AtomicUsize>,
+        memory_payloads: Option<Arc<AtomicUsize>>,
+    }
+
+    impl Pending {
+        fn new(total: Arc<AtomicUsize>, capped: bool) -> Self {
+            Self {
+                total,
+                memory_payloads: if capped {
+                    None
+                } else {
+                    Some(Arc::new(AtomicUsize::new(0)))
+                },
+            }
+        }
+        pub(super) fn payload_counter(&self) -> &AtomicUsize {
+            self.memory_payloads.as_deref().unwrap_or(&self.total)
+        }
+        pub(super) fn reserve_payload(&self, cost: usize) -> bool {
+            if !reserve(&self.total, cost) {
+                return false;
+            }
+            if let Some(memory) = &self.memory_payloads {
+                memory.fetch_add(cost, Ordering::AcqRel);
+            }
+            true
+        }
+        pub(super) fn refund_payload(&self, cost: usize) {
+            self.total.fetch_sub(cost, Ordering::Relaxed);
+            if let Some(memory) = &self.memory_payloads {
+                memory.fetch_sub(cost, Ordering::Relaxed);
+            }
+        }
+    }
+
+    /// Include allocation capacity and geometric queue growth, even for empty bodies.
+    pub(super) fn charge(retained: usize) -> usize {
+        retained.saturating_add(64)
+    }
+
+    pub(super) fn reserve(counter: &AtomicUsize, cost: usize) -> bool {
+        counter
+            .fetch_update(Ordering::AcqRel, Ordering::Relaxed, |n| {
+                n.checked_add(cost).filter(|n| *n <= MAX_PENDING)
+            })
+            .is_ok()
+    }
+
+    /// A network thread. wasm32 has none, so waking is a no-op; the type exists so the
+    /// connection logic compiles against the same shape as the native pool.
+    pub(super) struct Worker;
+
+    impl Worker {
+        pub(super) fn wake(&self) {}
+    }
+
+    /// One player's packets on their way to its network thread. On wasm32
+    /// there is no thread, so bodies are dropped and nothing is delivered (the
+    /// host is disabled anyway); a close still flips the outbox shut.
+    pub(super) struct Outbox {
+        pub(super) pending: Arc<Pending>,
+        worker: Arc<Worker>,
+        closed: AtomicBool,
+    }
+
+    impl Outbox {
+        pub(super) fn new(pending: Arc<AtomicUsize>, capped: bool) -> Result<Arc<Self>, String> {
+            Ok(Arc::new(Self {
+                pending: Arc::new(Pending::new(pending, capped)),
+                worker: Arc::new(Worker),
+                closed: AtomicBool::new(false),
+            }))
+        }
+        /// The packets queued and not taken: none, there is no thread.
+        pub(super) fn queued(&self) -> usize {
+            0
+        }
+        pub(super) fn alive(&self) -> bool {
+            !self.closed.load(Ordering::Acquire)
+        }
+        fn close(&self) {
+            self.closed.store(true, Ordering::Release);
+        }
+        /// Queue `bodies` (already counted in `pending`), then `end`. Nothing
+        /// follows an end; a close overrides a disconnect still writing. The
+        /// bodies are dropped here: there is no thread to write them.
+        pub(super) fn send(&self, bodies: Vec<Body>, end: Option<End>) {
+            if end == Some(End::Close) {
+                self.close();
+            }
+            drop(bodies);
+        }
+        /// [`Self::send`] from a caller's vector, keeping its capacity.
+        pub(super) fn send_from(&self, bodies: &mut Vec<Body>, end: Option<End>) {
+            if end == Some(End::Close) {
+                self.close();
+            }
+            drop(std::mem::take(bodies));
+        }
+        /// Queue `bodies`, waking the thread if there is one. wasm32 drops them
+        /// and has no thread to wake, so it reports the worker it would have
+        /// woken (whose wake is a no-op) unless the outbox is closed/ended.
+        pub(super) fn push_from(
+            &self,
+            bodies: &mut Vec<Body>,
+            end: Option<End>,
+        ) -> Option<&Arc<Worker>> {
+            if end == Some(End::Close) {
+                self.close();
+            }
+            if self.closed.load(Ordering::Acquire) {
+                bodies.clear();
+                return None;
+            }
+            drop(std::mem::take(bodies));
+            Some(&self.worker)
+        }
+        /// Queue an already-framed packet whose cost was reserved, or false when
+        /// the outbox is closed/ended. The body is dropped here: no thread
+        /// writes it on wasm32.
+        pub(super) fn publish(&self, body: Vec<u8>, _cost: usize) -> bool {
+            if self.closed.load(Ordering::Acquire) {
+                return false;
+            }
+            drop(body);
+            true
+        }
+        /// [`Self::publish`] for a whole prepared bundle; same answer.
+        pub(super) fn publish_many(&self, packets: Vec<(Vec<u8>, usize)>) -> bool {
+            if self.closed.load(Ordering::Acquire) {
+                return false;
+            }
+            drop(packets);
+            true
+        }
+        /// The native outbox's queue report; wasm32 has no queue, so this
+        /// describes the drop-everything outbox.
+        #[cfg(any(test, feature = "test-payload-probe"))]
+        pub(super) fn diagnostics(&self) -> String {
+            format!(
+                "outbox queued_items={} queued_body_bytes={} closed={}",
+                self.queued(),
+                0,
+                self.closed.load(Ordering::Acquire)
+            )
+        }
+        /// The queued packets as bytes; none on wasm32 (there is no thread to hold them).
+        #[cfg(test)]
+        pub(super) fn queued_contents(&self) -> Vec<Vec<u8>> {
+            Vec::new()
+        }
+    }
+
+    /// Serve a connection from now on, on its outbox's thread. wasm32 has no
+    /// thread: the outbox is closed and the session dropped, so nothing is read
+    /// or written (`Lan` never accepts a connection on this target).
+    pub(super) fn adopt(
+        _socket: Socket,
+        _reader: ConnReader,
+        _writer: ConnWriter,
+        outbox: Arc<Outbox>,
+        _session: Box<dyn Session>,
+        _timeout: Duration,
+    ) {
+        outbox.close();
+    }
+}
 pub mod lids;
 mod lifts;
 pub mod menu;
@@ -1625,14 +1857,25 @@ impl Lan {
     /// announce the world on the local network when `announce`
     /// (`IntegratedServer.publishServer`'s LanServerPinger). Returns the port.
     pub fn listen(&mut self, port: u16, announce: bool) -> io::Result<u16> {
-        if self.listener.is_some() {
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = (port, announce);
             return Err(io::Error::new(
-                io::ErrorKind::AlreadyExists,
-                "already listening",
+                io::ErrorKind::Unsupported,
+                "LAN hosting is not available on wasm32",
             ));
         }
-        let listener = Self::bind(self.shared.config.bind, port)?;
-        self.listen_on(listener, announce)
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            if self.listener.is_some() {
+                return Err(io::Error::new(
+                    io::ErrorKind::AlreadyExists,
+                    "already listening",
+                ));
+            }
+            let listener = Self::bind(self.shared.config.bind, port)?;
+            self.listen_on(listener, announce)
+        }
     }
     /// The socket [`Lan::listen`] accepts on, bound ahead so that a failure
     /// can be reported before the hub is at hand.
@@ -2256,23 +2499,36 @@ fn wildcard_port_available(port: u16) -> bool {
 }
 
 fn probe_wildcard(address: SocketAddr) -> io::Result<TcpListener> {
-    use socket2::{Domain, Protocol, Socket, Type};
-    let socket = Socket::new(
-        Domain::for_address(address),
-        Type::STREAM,
-        Some(Protocol::TCP),
-    )?;
-    if address.is_ipv6() {
-        socket.set_only_v6(false)?;
+    #[cfg(target_arch = "wasm32")]
+    {
+        // wasm32 has no TCP listener: `port_available` answers false and `Lan`
+        // never binds, so the socket2 setup below has no counterpart here.
+        let _ = address;
+        return Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "binding a wildcard listener is not available on wasm32",
+        ));
     }
-    // Winsock permits a plain wildcard bind over an occupied specific address.
-    #[cfg(windows)]
-    socket.set_exclusive_address(true)?;
-    #[cfg(not(windows))]
-    socket.set_reuse_address(true)?;
-    socket.bind(&address.into())?;
-    socket.listen(1)?;
-    Ok(socket.into())
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        use socket2::{Domain, Protocol, Socket, Type};
+        let socket = Socket::new(
+            Domain::for_address(address),
+            Type::STREAM,
+            Some(Protocol::TCP),
+        )?;
+        if address.is_ipv6() {
+            socket.set_only_v6(false)?;
+        }
+        // Winsock permits a plain wildcard bind over an occupied specific address.
+        #[cfg(windows)]
+        socket.set_exclusive_address(true)?;
+        #[cfg(not(windows))]
+        socket.set_reuse_address(true)?;
+        socket.bind(&address.into())?;
+        socket.listen(1)?;
+        Ok(socket.into())
+    }
 }
 
 fn parse_lan_port(value: &str) -> Option<u16> {

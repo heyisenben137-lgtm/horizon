@@ -211,10 +211,12 @@ impl Title {
                 Action::None
             }
             (Mode::Main, Some(8)) => {
-                // The upload screen lists the game's own worlds (`saves`).
-                self.set_mode(Mode::Realms(crate::realms::Screen::from_title(Some(
-                    self.saves.clone(),
-                ))));
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    self.set_mode(Mode::Realms(crate::realms::Screen::from_title(Some(
+                        self.saves.clone(),
+                    ))));
+                }
                 Action::None
             }
             (Mode::Realms(screen), hit) => {
@@ -226,7 +228,15 @@ impl Title {
                 if screen.take_list_click() || was_players != screen.players_tab_ready() {
                     self.focused_button = None;
                 }
-                self.realms_outcome(outcome)
+                #[cfg(not(target_arch = "wasm32"))]
+                let action = self.realms_outcome(outcome);
+                #[cfg(target_arch = "wasm32")]
+                let action = {
+                    // Realms is native-only: a click on the stub screen is inert.
+                    let _ = outcome;
+                    Action::None
+                };
+                action
             }
             (Mode::MultiplayerWarning { .. }, Some(71)) => {
                 self.set_mode(Mode::Main);

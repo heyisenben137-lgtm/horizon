@@ -2537,8 +2537,12 @@ fn write_loop(mut store: Store, windows: Receiver<Window>, every: Duration) {
         let now = SystemTime::now();
         let refused = match window.to_bytes() {
             Ok(bytes) => store
-                .save(&file_name(&window, now), &bytes, now, |d| {
-                    fs4::available_space(d).ok()
+                .save(&file_name(&window, now), &bytes, now, |_d| {
+                    #[cfg(target_arch = "wasm32")]
+                    let free: Option<u64> = None;
+                    #[cfg(not(target_arch = "wasm32"))]
+                    let free = fs4::available_space(_d).ok();
+                    free
                 })
                 .err(),
             Err(_) => Some(Refused::Io),

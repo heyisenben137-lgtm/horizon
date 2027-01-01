@@ -14,7 +14,9 @@
 //!   applies these before the first play packet; files without the entry fall back to vanilla's.
 
 use crate::file_id::{FileIdentity, reparse_point};
+#[cfg(not(target_arch = "wasm32"))]
 use cap_fs_ext::{FollowSymlinks, OpenOptionsFollowExt};
+#[cfg(not(target_arch = "wasm32"))]
 use cap_std::fs::{Dir, OpenOptions as CapOpenOptions};
 use horizon_protocol::buf::{Reader, write_varint};
 use mod_api::REPLAY_EDIT_MAX_BYTES;
@@ -285,6 +287,7 @@ impl McprWriter {
         // A writer holds its stream locked until the file closes, which the
         // operating system does even after a crash. Recovery uses that to tell
         // a leftover from a recording still being written.
+        #[cfg(not(target_arch = "wasm32"))]
         if let Err(e) = file.try_lock() {
             // Filesystems without locks still record; recovery falls back to the
             // pid in the stream's name there.
@@ -728,6 +731,7 @@ impl ArchiveRevision {
         )
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     fn check(self, parent: &Dir, name: &Path) -> io::Result<()> {
         if !parent.symlink_metadata(name)?.is_file() {
             return Err(Self::stale());
@@ -813,6 +817,7 @@ fn mod_data_entry(owner: &str) -> io::Result<String> {
 /// Rewrite one entry (and remove its legacy alias, if any). Copy unrelated
 /// entries in compressed form: neither the packet stream nor unknown ZIP
 /// entries are inflated or recompressed. Playback keeps its own stream open.
+#[cfg(not(target_arch = "wasm32"))]
 fn replace_entry(
     archive: &mut zip::ZipArchive<File>,
     revision: ArchiveRevision,
@@ -1125,6 +1130,7 @@ impl McprReader {
         }
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn write_mod_data(
         &mut self,
         path: &Path,
@@ -1138,6 +1144,7 @@ impl McprReader {
         self.edit(path, &mod_data_entry(owner)?, legacy, data)
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn replace_markers(&mut self, path: &Path, markers: Vec<Marker>) -> io::Result<()> {
         let json = marker_entry(&markers)?;
         self.edit(path, MARKERS_ENTRY, None, json.as_deref())?;
@@ -1145,6 +1152,7 @@ impl McprReader {
         Ok(())
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn insert_marker(&mut self, path: &Path, marker: Marker) -> io::Result<()> {
         let at = self
             .markers
@@ -1158,6 +1166,36 @@ impl McprReader {
         result
     }
 
+    #[cfg(target_arch = "wasm32")]
+    pub(super) fn write_mod_data(
+        &mut self,
+        _path: &Path,
+        _owner: &str,
+        _data: Option<&[u8]>,
+    ) -> io::Result<()> {
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "replay editing is not available on wasm32",
+        ))
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub(super) fn replace_markers(&mut self, _path: &Path, _markers: Vec<Marker>) -> io::Result<()> {
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "replay editing is not available on wasm32",
+        ))
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub(super) fn insert_marker(&mut self, _path: &Path, _marker: Marker) -> io::Result<()> {
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "replay editing is not available on wasm32",
+        ))
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
     fn edit(
         &mut self,
         path: &Path,
@@ -1373,6 +1411,11 @@ pub fn recover_crashed_recordings_in_background(dir: PathBuf) {
 /// Err on the side of yes: packaging a live recording would take the stream from
 /// under its writer.
 fn writer_may_be_alive(stream: &Path, pid: u32) -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = (stream, pid);
+        return false;
+    }
     if pid == std::process::id() {
         return true;
     }
@@ -1393,6 +1436,11 @@ fn writer_may_be_alive(stream: &Path, pid: u32) -> bool {
 
 /// Whether no process holds `stream` open with an exclusive lock.
 fn stream_is_unlocked(stream: &Path) -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = stream;
+        return false;
+    }
     let Ok(file) = OpenOptions::new().read(true).write(true).open(stream) else {
         return false;
     };
@@ -1496,6 +1544,21 @@ fn modified_ms(path: &Path) -> u64 {
         .ok()
         .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
         .map_or(0, |d| d.as_millis() as u64)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn replace_entry(
+    _archive: &mut zip::ZipArchive<std::fs::File>,
+    _revision: ArchiveRevision,
+    _path: &std::path::Path,
+    _name: &str,
+    _legacy: Option<&str>,
+    _contents: Option<&[u8]>,
+) -> std::io::Result<(zip::ZipArchive<std::fs::File>, ArchiveRevision)> {
+    Err(std::io::Error::new(
+        std::io::ErrorKind::Unsupported,
+        "replay editing is not available on wasm32",
+    ))
 }
 
 #[cfg(test)]

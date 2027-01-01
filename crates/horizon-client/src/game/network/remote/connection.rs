@@ -1007,9 +1007,17 @@ impl Game<'_> {
             ),
             // `Minecraft.disconnectFromWorld`: a Realm's player goes back to
             // `new RealmsMainScreen(new TitleScreen())`, a server's to its list.
-            None if realm => horizon_client::title::Mode::Realms(
-                horizon_client::realms::Screen::with_saves(Some(saves.clone())),
-            ),
+            None if realm => {
+                #[cfg(not(target_arch = "wasm32"))]
+                let mode = horizon_client::title::Mode::Realms(
+                    horizon_client::realms::Screen::with_saves(Some(saves.clone())),
+                );
+                #[cfg(target_arch = "wasm32")]
+                let mode = horizon_client::title::Mode::Multiplayer(
+                    horizon_client::multiplayer::Screen::list(&saves),
+                );
+                mode
+            }
             None => horizon_client::title::Mode::Multiplayer(
                 horizon_client::multiplayer::Screen::list(&saves),
             ),

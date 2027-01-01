@@ -1,14 +1,19 @@
 use super::{ExportSpec, Reservation};
 use crate::file_id::valid_export_name;
-#[cfg(not(windows))]
+#[cfg(all(not(windows), not(target_arch = "wasm32")))]
 use cap_fs_ext::DirExt;
+#[cfg(not(target_arch = "wasm32"))]
 use cap_fs_ext::{FollowSymlinks, OpenOptionsFollowExt};
+#[cfg(not(target_arch = "wasm32"))]
 use cap_std::ambient_authority;
+#[cfg(not(target_arch = "wasm32"))]
 use cap_std::fs::{Dir, DirBuilder, OpenOptions};
 use serde::Serialize;
 use std::fmt;
 use std::fs::File;
-use std::io::{self, Write as _};
+use std::io;
+#[cfg(not(target_arch = "wasm32"))]
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU8, Ordering};
 
@@ -40,11 +45,18 @@ impl std::error::Error for DirError {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub struct ExportFolder {
     dir: Dir,
     path: PathBuf,
 }
 
+#[cfg(target_arch = "wasm32")]
+pub struct ExportFolder {
+    path: PathBuf,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 pub(super) struct ExportDestination<'a> {
     exports: Dir,
     path: PathBuf,
@@ -131,6 +143,7 @@ impl ManifestPublication {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl<'a> ExportDestination<'a> {
     pub(super) fn open(game_dir: &Path, name: &'a str) -> Result<Self, DirError> {
         if !valid_export_name(name) {
@@ -173,6 +186,7 @@ impl<'a> ExportDestination<'a> {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn take_error(err: io::Error) -> DirError {
     if err.kind() == io::ErrorKind::AlreadyExists {
         DirError::Exists
@@ -181,6 +195,7 @@ fn take_error(err: io::Error) -> DirError {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl ExportFolder {
     pub fn create(game_dir: &Path, name: &str) -> Result<Self, DirError> {
         ExportDestination::open(game_dir, name)?.create(None)
@@ -231,6 +246,7 @@ impl ExportFolder {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn check_absent(dir: &Dir, name: &str) -> io::Result<()> {
     match dir.symlink_metadata(name) {
         Ok(_) => Err(io::ErrorKind::AlreadyExists.into()),
@@ -239,11 +255,13 @@ fn check_absent(dir: &Dir, name: &str) -> io::Result<()> {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub(super) struct Staging<'a> {
     dir: Option<Dir>,
     export: &'a Dir,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl<'a> Staging<'a> {
     fn create(export: &'a Dir) -> io::Result<Self> {
         let mut nonce = [0; 16];
@@ -338,6 +356,7 @@ impl<'a> Staging<'a> {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl Drop for Staging<'_> {
     fn drop(&mut self) {
         let Some(dir) = self.dir.take() else { return };
@@ -348,6 +367,7 @@ impl Drop for Staging<'_> {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub(super) struct StagedFile<'a> {
     #[cfg(not(windows))]
     staging: &'a Dir,
@@ -357,6 +377,7 @@ pub(super) struct StagedFile<'a> {
     published: bool,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl StagedFile<'_> {
     pub(super) fn publish(&mut self) -> io::Result<()> {
         self.publish_in(self.export)
@@ -428,6 +449,7 @@ impl StagedFile<'_> {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl Drop for StagedFile<'_> {
     fn drop(&mut self) {
         if !self.published {
@@ -439,6 +461,7 @@ impl Drop for StagedFile<'_> {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn new_file_options() -> OpenOptions {
     let mut options = OpenOptions::new();
     options
@@ -448,6 +471,7 @@ fn new_file_options() -> OpenOptions {
     options
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn create_new(dir: &Dir, name: &str, options: &OpenOptions) -> io::Result<File> {
     if !valid_export_name(name) {
         return Err(io::Error::new(
@@ -459,12 +483,12 @@ fn create_new(dir: &Dir, name: &str, options: &OpenOptions) -> io::Result<File> 
         .map(cap_std::fs::File::into_std)
 }
 
-#[cfg(not(windows))]
+#[cfg(all(not(target_arch = "wasm32"), not(windows)))]
 fn open_directory(parent: &Dir, name: &str) -> io::Result<Dir> {
     parent.open_dir_nofollow(name)
 }
 
-#[cfg(unix)]
+#[cfg(all(unix, not(target_arch = "wasm32")))]
 fn check_private_writes(uid: u32, mode: u32) -> io::Result<()> {
     if uid != rustix::process::geteuid().as_raw() || mode & 0o022 != 0 {
         return Err(io::Error::new(
@@ -475,18 +499,18 @@ fn check_private_writes(uid: u32, mode: u32) -> io::Result<()> {
     Ok(())
 }
 
-#[cfg(windows)]
+#[cfg(all(windows, not(target_arch = "wasm32")))]
 fn open_directory(parent: &Dir, name: &str) -> io::Result<Dir> {
     open_windows_dir(parent, name, 0)
 }
 
-#[cfg(windows)]
+#[cfg(all(windows, not(target_arch = "wasm32")))]
 fn open_staging_dir(parent: &Dir, name: &str) -> io::Result<Dir> {
     use windows_sys::Win32::Storage::FileSystem::DELETE;
     open_windows_dir(parent, name, DELETE)
 }
 
-#[cfg(windows)]
+#[cfg(all(windows, not(target_arch = "wasm32")))]
 fn open_windows_dir(parent: &Dir, name: &str, extra_access: u32) -> io::Result<Dir> {
     use cap_std::fs::OpenOptionsExt as _;
     use windows_sys::Win32::Foundation::GENERIC_READ;
@@ -510,6 +534,153 @@ fn open_windows_dir(parent: &Dir, name: &str, extra_access: u32) -> io::Result<D
         ));
     }
     Ok(Dir::from_std_file(file))
+}
+
+#[cfg(target_arch = "wasm32")]
+impl ExportFolder {
+    pub fn create(game_dir: &std::path::Path, name: &str) -> Result<Self, DirError> {
+        let _ = (game_dir, name);
+        Err(DirError::Folder(std::io::Error::new(
+            std::io::ErrorKind::Unsupported,
+            "export is not available on wasm32",
+        )))
+    }
+
+    pub fn create_charged(
+        game_dir: &std::path::Path,
+        name: &str,
+        charge: Reservation<'_>,
+    ) -> Result<Self, DirError> {
+        let _ = (game_dir, name, charge);
+        Err(DirError::Folder(std::io::Error::new(
+            std::io::ErrorKind::Unsupported,
+            "export is not available on wasm32",
+        )))
+    }
+
+    pub fn path(&self) -> &std::path::Path {
+        &self.path
+    }
+
+    pub fn create_new(&self, file: &str) -> std::io::Result<std::fs::File> {
+        let _ = file;
+        Err(std::io::Error::new(
+            std::io::ErrorKind::Unsupported,
+            "export is not available on wasm32",
+        ))
+    }
+
+    pub fn write_manifest(&self, manifest: &ExportManifest<'_>) -> std::io::Result<()> {
+        let _ = manifest;
+        Err(std::io::Error::new(
+            std::io::ErrorKind::Unsupported,
+            "export is not available on wasm32",
+        ))
+    }
+
+    pub fn write_manifest_tracked(
+        &self,
+        manifest: &ExportManifest<'_>,
+        publication: &ManifestPublication,
+    ) -> std::io::Result<()> {
+        let _ = (manifest, publication);
+        Err(std::io::Error::new(
+            std::io::ErrorKind::Unsupported,
+            "export is not available on wasm32",
+        ))
+    }
+
+    pub(super) fn check_absent(&self, _name: &str) -> io::Result<()> {
+        Err(unsupported_io())
+    }
+
+    pub(super) fn stage(&self) -> io::Result<Staging<'_>> {
+        Err(unsupported_io())
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn unsupported_io() -> io::Error {
+    io::Error::new(
+        io::ErrorKind::Unsupported,
+        "export is not available on wasm32",
+    )
+}
+
+#[cfg(target_arch = "wasm32")]
+fn unsupported_dir() -> DirError {
+    DirError::Folder(unsupported_io())
+}
+
+/// wasm32 has no filesystem export support. These stubs keep the export module
+/// compiling and make every entry point fail with `Unsupported` at runtime.
+#[cfg(target_arch = "wasm32")]
+pub(super) struct ExportDestination<'a> {
+    name: &'a str,
+}
+
+#[cfg(target_arch = "wasm32")]
+impl<'a> ExportDestination<'a> {
+    pub(super) fn open(game_dir: &Path, name: &'a str) -> Result<Self, DirError> {
+        let _ = game_dir;
+        if !valid_export_name(name) {
+            return Err(DirError::InvalidName);
+        }
+        Err(unsupported_dir())
+    }
+
+    pub(super) fn check_absent(&self) -> Result<(), DirError> {
+        Err(DirError::Folder(io::Error::new(
+            io::ErrorKind::Unsupported,
+            format!("export {} is not available on wasm32", self.name),
+        )))
+    }
+
+    pub(super) fn stage(&self) -> io::Result<Staging<'_>> {
+        Err(unsupported_io())
+    }
+
+    pub(super) fn create(
+        &self,
+        _charge: Option<Reservation<'_>>,
+    ) -> Result<ExportFolder, DirError> {
+        Err(unsupported_dir())
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(super) struct Staging<'a> {
+    folder: &'a ExportFolder,
+}
+
+#[cfg(target_arch = "wasm32")]
+impl<'a> Staging<'a> {
+    pub(super) fn create_new<'file>(
+        &'file self,
+        name: &'file str,
+    ) -> io::Result<StagedFile<'file>> {
+        let _ = (name, self.folder);
+        Err(unsupported_io())
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(super) struct StagedFile<'a> {
+    pub(super) file: File,
+    export: &'a ExportFolder,
+}
+
+#[cfg(target_arch = "wasm32")]
+impl StagedFile<'_> {
+    pub(super) fn publish(&mut self) -> io::Result<()> {
+        let _ = self.export;
+        Err(unsupported_io())
+    }
+
+    pub(super) fn publish_to(&mut self, _folder: &ExportFolder) -> io::Result<()> {
+        let _ = self.export;
+        Err(unsupported_io())
+    }
 }
 
 #[cfg(test)]

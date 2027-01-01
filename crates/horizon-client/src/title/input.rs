@@ -378,6 +378,7 @@ impl Title {
     pub fn confirm_key(&mut self) -> Action {
         self.confirm_key_size((854.0, 480.0)).0
     }
+    #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn realms_outcome(&mut self, outcome: crate::realms::Outcome) -> Action {
         match outcome {
             crate::realms::Outcome::Back => {
@@ -483,7 +484,16 @@ impl Title {
             && let Mode::Realms(screen) = &mut self.mode
         {
             return match screen.activate_player_focus() {
-                Some(outcome) => (self.realms_outcome(outcome), true),
+                Some(outcome) => {
+                    #[cfg(not(target_arch = "wasm32"))]
+                    let action = (self.realms_outcome(outcome), true);
+                    #[cfg(target_arch = "wasm32")]
+                    let action = {
+                        let _ = outcome;
+                        (Action::None, true)
+                    };
+                    action
+                }
                 None => (Action::None, false),
             };
         }
