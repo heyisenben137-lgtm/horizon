@@ -142,14 +142,35 @@ impl Zip {
     /// Reads the central directory, not the entries: opening a pack of many
     /// gigabytes for its `pack.mcmeta` costs what opening a small one does.
     pub fn open(path: &Path) -> io::Result<Self> {
-        Self::open_with(path, false)
+        #[cfg(target_arch = "wasm32")]
+        {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::Unsupported,
+                "wasm32 has no filesystem",
+            ));
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            Self::open_with(path, false)
+        }
     }
     /// The archive as written, without `normalize_end`'s correction: the bytes and the `zip`
     /// crate a mod package's checks read, so exactly the entries they saw. Refuses an archive the
     /// corrected view would list more of (an entry past the END record's count).
     pub fn open_exact(path: &Path) -> io::Result<Self> {
-        Self::open_with(path, true)
+        #[cfg(target_arch = "wasm32")]
+        {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::Unsupported,
+                "wasm32 has no filesystem",
+            ));
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            Self::open_with(path, true)
+        }
     }
+    #[cfg(not(target_arch = "wasm32"))]
     fn open_with(path: &Path, exact: bool) -> io::Result<Self> {
         let file = fs::File::open(path)?;
         let len = file.metadata()?.len();

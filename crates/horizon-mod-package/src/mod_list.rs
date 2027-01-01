@@ -406,9 +406,16 @@ impl ModList {
     }
 
     pub fn load(dir: &Path) -> Self {
-        fs::read_to_string(dir.join(FILE))
-            .map(|t| Self::parse(&t))
-            .unwrap_or_default()
+        #[cfg(target_arch = "wasm32")]
+        {
+            return Self::default();
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            fs::read_to_string(dir.join(FILE))
+                .map(|t| Self::parse(&t))
+                .unwrap_or_default()
+        }
     }
     pub fn parse(text: &str) -> Self {
         let ids = |value: &str| -> BTreeSet<String> {
@@ -493,16 +500,21 @@ impl ModList {
         }
     }
     pub fn save(&self, dir: &Path) {
-        let path = dir.join(FILE);
-        if self.enabled.is_empty()
-            && self.disabled.is_empty()
-            && self.keys.is_empty()
-            && self.wasm_memory_cap_mib.is_none()
-            && !path.exists()
+        #[cfg(target_arch = "wasm32")]
+        return;
+        #[cfg(not(target_arch = "wasm32"))]
         {
-            return;
+            let path = dir.join(FILE);
+            if self.enabled.is_empty()
+                && self.disabled.is_empty()
+                && self.keys.is_empty()
+                && self.wasm_memory_cap_mib.is_none()
+                && !path.exists()
+            {
+                return;
+            }
+            let _ = horizon_core::settings_file::write(&path, &self.serialize());
         }
-        let _ = horizon_core::settings_file::write(&path, &self.serialize());
     }
     /// Whether a native/built-in code mod is currently off.
     pub fn is_native_disabled(&self, id: &str) -> bool {
@@ -510,8 +522,10 @@ impl ModList {
     }
     /// Effective disabled code-mod set, including built-ins with `default_enabled = false`
     /// that have not been explicitly enabled yet.
+    #[cfg_attr(target_arch = "wasm32", allow(unused_variables))]
     pub fn effective_disabled(&self, native: &crate::runtime::Runtime) -> BTreeSet<String> {
         let mut disabled = self.disabled.clone();
+        #[cfg(not(target_arch = "wasm32"))]
         for package in native.packages() {
             let m = &package.manifest;
             if !m.default_enabled && !self.enabled.contains(&m.id) {

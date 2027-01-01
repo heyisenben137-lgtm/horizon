@@ -73,10 +73,6 @@ pub mod manifest;
 #[cfg(not(target_arch = "wasm32"))]
 #[cfg(not(target_arch = "wasm32"))]
 pub mod mixins_tool;
-#[cfg(not(target_arch = "wasm32"))]
-#[cfg(not(target_arch = "wasm32"))]
-#[cfg(not(target_arch = "wasm32"))]
-#[cfg(not(target_arch = "wasm32"))]
 pub mod mod_list;
 #[cfg(not(target_arch = "wasm32"))]
 #[cfg(not(target_arch = "wasm32"))]
@@ -183,5 +179,85 @@ pub mod holder {
 }
 #[cfg(target_arch = "wasm32")]
 pub mod runtime_leases {}
+// wasm32 stubs: the real modules are native-only, but the real `mod_list` is
+// compiled for the web too, so it needs the small surface it reads.
 #[cfg(target_arch = "wasm32")]
-pub mod mod_list {}
+pub mod manifest {
+    /// The linear memory cap in MiB, matching the native manifest constant.
+    pub const MAX_WASM_MEMORY_MIB: u32 = 4096;
+
+    /// A mod manifest's descriptive fields, as [`crate::mod_list::ModInfo`] reads them.
+    #[derive(Clone, Debug, Default)]
+    pub struct Manifest {
+        pub id: String,
+        pub name: String,
+        pub version: String,
+        pub authors: Vec<String>,
+        pub credits: String,
+        pub license: String,
+        pub license_url: Option<String>,
+        pub homepage: Option<String>,
+        pub issues: Option<String>,
+        pub default_enabled: bool,
+    }
+}
+#[cfg(target_arch = "wasm32")]
+pub use manifest::Manifest;
+
+#[cfg(target_arch = "wasm32")]
+pub mod icon {
+    /// A package icon: encoded PNG bytes, validated at the native package boundary.
+    #[derive(Clone, Debug, Default)]
+    pub struct Icon(Vec<u8>);
+
+    impl Icon {
+        pub fn parse(bytes: Vec<u8>) -> Result<Self, String> {
+            Ok(Self(bytes))
+        }
+        pub fn bytes(&self) -> &[u8] {
+            &self.0
+        }
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+pub mod dependencies {
+    //! Structured startup notices, retained for both affected Mods-page rows.
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum NoticeKind {
+        Discouraged,
+        OverrideDropped,
+        OverrideDiscouraged,
+    }
+
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub struct Notice {
+        pub owner: String,
+        pub target: String,
+        pub version: Option<String>,
+        pub reason: Option<String>,
+        pub url: Option<String>,
+        pub kind: NoticeKind,
+    }
+
+    impl Notice {
+        /// A translation key and literal arguments, before the Mods-page note layout.
+        pub fn message(&self) -> (String, Vec<String>) {
+            let mut args = vec![self.owner.clone(), self.target.clone()];
+            let key = match self.kind {
+                NoticeKind::Discouraged => {
+                    if let Some(version) = &self.version {
+                        args.push(version.clone());
+                        "horizon.mods.warning.discouraged"
+                    } else {
+                        "horizon.mods.warning.discouraged_missing"
+                    }
+                }
+                NoticeKind::OverrideDropped => "horizon.mods.warning.override_dropped",
+                NoticeKind::OverrideDiscouraged => "horizon.mods.warning.override_discouraged",
+            };
+            (key.to_owned(), args)
+        }
+    }
+}
