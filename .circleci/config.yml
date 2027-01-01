@@ -12,18 +12,19 @@ jobs:
             - cargo-wasm-v1-{{ checksum "Cargo.toml" }}
             - cargo-wasm-v1-
       - run:
-          name: Add wasm32 target and install wasm-pack
+          name: Add wasm32 target and install prebuilt wasm-bindgen-cli
           command: |
             rustup update stable
             rustup default stable
             rustup target add wasm32-unknown-unknown
-            which wasm-pack || curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+            curl -L "https://github.com0.2.130/wasm-bindgen-0.2.130-x86_64-unknown-linux-musl.tar.gz" | tar -xz --strip-components=1 -C /usr/local/bin --wildcards "*/wasm-bindgen" || cargo install wasm-bindgen-cli --version 0.2.130 --locked
       - run:
-          name: Check and Build WASM
+          name: Build WASM and Package
           command: |
             set -o pipefail
-            if cargo check -p horizon-client --lib --target wasm32-unknown-unknown --no-default-features 2>&1 | tee build.log; then
-              wasm-pack build crates/horizon-client --dev --target web --out-dir ../../web/pkg -- --no-default-features
+            if cargo build -p horizon-client --lib --target wasm32-unknown-unknown --no-default-features 2>&1 | tee build.log; then
+              mkdir -p web/pkg
+              wasm-bindgen target/wasm32-unknown-unknown/debug/horizon_client.wasm --target web --out-dir web/pkg
               cd web && zip -r ../horizon-web.zip .
             else
               sed -r 's/\x1B\[[0-9;]*[mK]//g' build.log | awk '/^error/{p=1; c=0} /^warning/{p=0} p && c<6 {print; c++}' | head -n 250 > errors.txt
