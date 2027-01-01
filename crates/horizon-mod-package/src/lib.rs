@@ -61,7 +61,6 @@ pub mod modpack;
 #[cfg(not(target_arch = "wasm32"))]
 #[cfg(not(target_arch = "wasm32"))]
 #[cfg(not(target_arch = "wasm32"))]
-#[cfg(not(target_arch = "wasm32"))]
 pub mod packages;
 #[cfg(not(target_arch = "wasm32"))]
 #[cfg(not(target_arch = "wasm32"))]
@@ -118,8 +117,11 @@ pub mod selection {
             Ok(Self::default())
         }
     }
-    #[derive(Clone, Debug, Default)]
-    pub struct SelectedPackage;
+    #[derive(Clone, Debug)]
+    pub struct SelectedPackage {
+        pub path: std::path::PathBuf,
+        pub package: std::sync::Arc<crate::Package>,
+    }
     #[derive(Clone, Debug, Default)]
     pub struct StartupPackages;
     /// The platform data folder, shared with launcher command preparation.
