@@ -1,3 +1,4 @@
+#![cfg(not(target_arch = "wasm32"))]
 //! The native parity harness runs the client boat ticker and authoritative
 //! boat attacks without a renderer, on an empty world.
 use super::{Game, boats::Boat};
