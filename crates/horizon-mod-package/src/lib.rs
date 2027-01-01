@@ -89,7 +89,11 @@ pub use manifest::{Capability, Manifest, Package, find};
 // compiled for the web too, so it needs the small surface it reads.
 #[cfg(target_arch = "wasm32")]
 pub mod enabled {
+    #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
     pub struct EnabledMods;
+    impl EnabledMods {
+        pub fn is_empty(&self) -> bool { true }
+    }
     impl EnabledMods {
         pub fn read(_root: &std::path::Path) -> Result<Self, String> { Ok(Self) }
         pub fn server_ids(&self) -> impl Iterator<Item = &str> { std::iter::empty() }
