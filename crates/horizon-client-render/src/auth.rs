@@ -3,8 +3,7 @@
 //! online-mode servers need: authlib's MinecraftServicesSessionService.joinServer
 //! through the services discovery document. The access token stays in this
 //! process's memory: it is never logged, printed or written anywhere.
-//! Not available on wasm32: no ureq/TcpStream on that target.
-#![cfg(not(target_arch = "wasm32"))]
+//! Networking helpers; on wasm32 the HTTP paths short-circuit (see per-function cfg).
 use std::{
     path::Path,
     sync::{Arc, Mutex, OnceLock, TryLockError},
@@ -375,6 +374,8 @@ pub fn discovery_overridden() -> bool {
 
 /// The discovery document, fetched once per game (a failure is retried next time).
 pub(crate) fn discovery() -> Result<Arc<serde_json::Value>, JoinError> {
+    #[cfg(target_arch = "wasm32")]
+    return Err(JoinError::Unavailable);
     static CACHE: Mutex<Option<Arc<serde_json::Value>>> = Mutex::new(None);
     if let Some(d) = CACHE.lock().unwrap().clone() {
         return Ok(d);
