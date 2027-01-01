@@ -89,6 +89,11 @@ impl From<Vec<([i32; 3], u32)>> for SectionSources {
 /// The light a block state gives off: its `[[lights]]` colour and its level, 1 to 15.
 pub type LightTable = FxHashMap<u32, ([f32; 3], u8)>;
 
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for BlockLight {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for BlockLight {}
+
 pub struct BlockLight {
     texture: wgpu::Texture,
     pub view: wgpu::TextureView,

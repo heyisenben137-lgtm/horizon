@@ -244,6 +244,11 @@ pub(super) struct BlockDraws {
     runs: Vec<Run>,
 }
 
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for BlockDraws {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for BlockDraws {}
+
 impl super::Renderer {
     /// The first instance needs the mesh buffer and both pipelines too.
     /// Check those allocations while the caller can still emit CPU vertices.

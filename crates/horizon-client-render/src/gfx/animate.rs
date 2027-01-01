@@ -65,6 +65,15 @@ enum Writer {
     },
 }
 
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for Writer {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for Writer {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for SpriteAnimator {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for SpriteAnimator {}
+
 pub(crate) struct SpriteAnimator {
     sprites: Vec<Sprite>,
     groups: Vec<Group>,

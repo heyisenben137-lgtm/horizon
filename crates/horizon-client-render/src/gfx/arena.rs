@@ -150,6 +150,11 @@ impl FreeList {
 /// Bytes of one slot's `mesher::QuadLook`.
 pub(super) const LOOK_BYTES: u64 = 8;
 
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for Page {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for Page {}
+
 /// One vertex buffer of the arena; only the newest page grows.
 struct Page {
     buffer: wgpu::Buffer,
