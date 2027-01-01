@@ -102,9 +102,7 @@ pub mod sdk;
 #[cfg(not(target_arch = "wasm32"))]
 #[cfg(not(target_arch = "wasm32"))]
 // pub mod selection;
-#[cfg(not(target_arch = "wasm32"))]
-#[cfg(not(target_arch = "wasm32"))]
-// pub mod skipped_data;
+pub mod skipped_data;
 
 pub use content::Content;
 #[cfg(not(target_arch = "wasm32"))]
@@ -120,10 +118,6 @@ pub mod enabled {
         pub fn server_ids(&self) -> impl Iterator<Item = &str> { std::iter::empty() }
     }
     pub const MARKER: &str = "";
-}
-#[cfg(target_arch = "wasm32")]
-pub mod skipped_data {
-    pub fn report(_owner: &str, _path: &std::path::Path, _reason: &str) {}
 }
 #[cfg(target_arch = "wasm32")]
 pub mod selection {
