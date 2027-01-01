@@ -20,6 +20,11 @@ pub struct Compositor {
     draw: Option<Draw>,
 }
 
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for Compositor {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for Compositor {}
+
 /// The offscreen frames' format (`Renderer::new`).
 const FRAME: wgpu::TextureFormat = wgpu::TextureFormat::Bgra8Unorm;
 

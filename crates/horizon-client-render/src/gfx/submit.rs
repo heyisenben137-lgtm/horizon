@@ -85,6 +85,11 @@ pub struct Queue {
     copies_lost: Arc<AtomicBool>,
 }
 
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for Queue {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for Queue {}
+
 impl Queue {
     /// The queue itself, without waiting for a frame on the submit thread: for writes into
     /// buffers no frame has used, which may land before or after it.

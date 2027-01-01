@@ -73,6 +73,11 @@ pub struct Uploads {
     making: Option<std::thread::JoinHandle<()>>,
 }
 
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for Uploads {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for Uploads {}
+
 impl Uploads {
     pub fn new(device: &wgpu::Device) -> Self {
         Self::with_chunk(device, CHUNK)
