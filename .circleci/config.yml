@@ -7,17 +7,30 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - restore_cache:
+          keys:
+            - cargo-wasm-v1-{{ checksum "Cargo.toml" }}
+            - cargo-wasm-v1-
       - run:
           name: Add wasm32 target and install wasm-pack
           command: |
             rustup update stable
             rustup default stable
             rustup target add wasm32-unknown-unknown
-            curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+            which wasm-pack || curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
       - run:
-          name: Build WASM package
+          name: Fast cargo check (wasm32)
           command: |
-            wasm-pack build crates/horizon-client --target web --out-dir ../../web/pkg -- --no-default-features
+            cargo check -p horizon-client --lib --target wasm32-unknown-unknown --no-default-features
+      - run:
+          name: Build WASM package (dev fast mode)
+          command: |
+            wasm-pack build crates/horizon-client --dev --target web --out-dir ../../web/pkg -- --no-default-features
+      - save_cache:
+          key: cargo-wasm-v1-{{ checksum "Cargo.toml" }}-{{ .Revision }}
+          paths:
+            - ~/.cargo
+            - target
       - run:
           name: Zip web bundle
           command: |
