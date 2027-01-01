@@ -491,10 +491,13 @@ impl Settings {
         // `horizon-controller.txt`, through its store, as the seat whose turn it is.
         let controller = crate::gamepad::store::loaded();
         // The enabled mods are the game folder's, shared by its players (`--player-dir`).
+        #[cfg(not(target_arch = "wasm32"))]
         let mods = path
             .parent()
             .map(|dir| crate::mod_list::ModList::load(&crate::logging::shared_dir(dir)))
             .unwrap_or_default();
+        #[cfg(target_arch = "wasm32")]
+        let mods = Default::default();
         let mut settings = match fs::read(path) {
             Ok(bytes) => {
                 let text = String::from_utf8_lossy(&bytes);

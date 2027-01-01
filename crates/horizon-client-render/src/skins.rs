@@ -86,6 +86,7 @@ pub fn profile_property_keys() -> &'static [RsaPublicKey] {
     PROPERTY_KEYS.get().map_or(&[], Vec::as_slice)
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn fetch_profile_property_keys() -> Vec<RsaPublicKey> {
     let Some(doc) = crate::auth::discovery().ok() else {
         return Vec::new();
@@ -148,14 +149,24 @@ pub const TEXTURE_URIS: [&str; 2] = [
 /// without asking it; another environment (`HORIZON_API_DISCOVERY`) is asked
 /// once per game, and keeps [`TEXTURE_URIS`] when its document lists none or
 /// can't be fetched.
+#[cfg(target_arch = "wasm32")]
+fn fetch_profile_property_keys() -> Vec<RsaPublicKey> {
+    Vec::new()
+}
+
 pub fn texture_uris() -> &'static [String] {
     static URIS: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
     URIS.get_or_init(|| {
+        #[cfg(not(target_arch = "wasm32"))]
         (!OFFLINE.load(std::sync::atomic::Ordering::Relaxed) && crate::auth::discovery_overridden())
             .then(|| crate::auth::discovery().ok())
             .flatten()
             .and_then(|doc| discovery_texture_uris(&doc))
             .unwrap_or_else(|| TEXTURE_URIS.map(str::to_owned).to_vec())
+        #[cfg(target_arch = "wasm32")]
+        {
+            TEXTURE_URIS.map(str::to_owned).to_vec()
+        }
     })
 }
 
