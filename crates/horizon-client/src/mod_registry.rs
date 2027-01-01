@@ -12,7 +12,6 @@
 //! game needs. Everything here blocks: the game runs it on a worker
 //! (`game/interface/mod_browser.rs`).
 //! Not available on wasm32: no ureq/TcpStream on that target.
-#![cfg(not(target_arch = "wasm32"))]
 use crate::mod_browser::Listing;
 use horizon_mod_package::index::{self, Index, Kind, Project, Trust, Version};
 use std::fs;

@@ -2,7 +2,8 @@
 //! copy can deduplicate it against the destination. Move only settled
 //! queues, preserving each entry's deadline and deferred status.
 
-use super::{BlockPos, ChunkPos, Error, FxHashSet, Read, Region, Result, Ticks};
+use super::{BlockPos, ChunkPos, Error, FxHashSet, Read, Region, Result};
+use super::super::Ticks;
 use horizon_core::ticks::{ScheduleResult, ScheduledTick};
 
 struct Entry {

@@ -38,6 +38,7 @@ jobs:
       - store_artifacts:
           path: errors.txt
           destination: errors.txt
+          when: always
       - store_artifacts:
           path: horizon-web.zip
           destination: horizon-web.zip
