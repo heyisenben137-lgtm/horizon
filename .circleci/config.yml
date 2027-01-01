@@ -10,8 +10,10 @@ jobs:
       - run:
           name: Add wasm32 target and install wasm-pack
           command: |
+            rustup update stable
+            rustup default stable
             rustup target add wasm32-unknown-unknown
-            cargo install wasm-pack --locked
+            curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
       - run:
           name: Build WASM package
           command: |
