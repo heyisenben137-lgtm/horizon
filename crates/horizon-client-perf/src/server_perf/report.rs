@@ -102,10 +102,17 @@ impl Report {
     }
 
     pub(super) fn save(&self, path: &Path) -> io::Result<()> {
-        let data = serde_json::to_vec_pretty(self)?;
-        let mut file = tempfile::NamedTempFile::new_in(path.parent().unwrap_or(Path::new(".")))?;
-        io::Write::write_all(&mut file, &data)?;
-        file.persist_noclobber(path.with_extension("hzperf.summary.json"))?;
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let data = serde_json::to_vec_pretty(self)?;
+            let mut file = tempfile::NamedTempFile::new_in(path.parent().unwrap_or(Path::new(".")))?;
+            io::Write::write_all(&mut file, &data)?;
+            file.persist_noclobber(path.with_extension("hzperf.summary.json"))?;
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = path;
+        }
         Ok(())
     }
 }
