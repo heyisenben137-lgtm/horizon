@@ -158,6 +158,15 @@ pub mod selection {
     pub struct SelectedPackage;
     #[derive(Clone, Debug, Default)]
     pub struct StartupPackages;
+    /// The platform data folder, shared with launcher command preparation.
+    /// wasm32 has no process environment: an empty path, like the launcher's
+    /// fallback.
+    pub fn data_dir_with<F>(_env: F) -> std::path::PathBuf
+    where
+        F: Fn(&str) -> Option<std::ffi::OsString>,
+    {
+        std::path::PathBuf::new()
+    }
 }
 #[cfg(target_arch = "wasm32")]
 pub mod runtime {

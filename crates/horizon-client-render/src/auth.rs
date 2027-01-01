@@ -10,6 +10,81 @@ use std::{
     time::{Duration, Instant, SystemTime},
 };
 
+/// wasm32 has no blocking TCP/TLS and `ureq` is a native-only dependency, so every
+/// HTTP entry point returns before a request. These stand-ins keep the types and
+/// methods the compiled paths name available; none of them answers successfully.
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod ureq {
+    use std::fmt;
+
+    /// The error of a stand-in request: always a transport failure.
+    #[derive(Debug)]
+    pub enum Error {
+        Status(u16, Response),
+        Transport(String),
+    }
+
+    impl fmt::Display for Error {
+        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            match self {
+                Self::Status(status, _) => write!(f, "HTTP {status}"),
+                Self::Transport(error) => f.write_str(error),
+            }
+        }
+    }
+
+    /// A stand-in response: empty, never successful.
+    pub struct Response;
+
+    impl Response {
+        pub fn status(&self) -> u16 {
+            0
+        }
+        pub fn header(&self, _name: &str) -> Option<&str> {
+            None
+        }
+        pub fn into_string(self) -> Result<String, ()> {
+            Ok(String::new())
+        }
+        pub fn into_reader(self) -> std::io::Cursor<Vec<u8>> {
+            std::io::Cursor::new(Vec::new())
+        }
+    }
+
+    /// A stand-in request: every call fails before touching the network.
+    pub struct Request;
+
+    impl Request {
+        pub fn set(self, _name: &str, _value: &str) -> Self {
+            self
+        }
+        pub fn timeout(self, _timeout: std::time::Duration) -> Self {
+            self
+        }
+        pub fn call(self) -> Result<Response, Error> {
+            Err(Error::Transport(String::new()))
+        }
+        pub fn send_string(self, _body: &str) -> Result<Response, Error> {
+            Err(Error::Transport(String::new()))
+        }
+    }
+
+    /// A stand-in agent; the shared download path only needs the type to exist.
+    pub struct Agent;
+
+    impl Agent {
+        pub fn get(&self, _url: &str) -> Request {
+            Request
+        }
+        pub fn post(&self, _url: &str) -> Request {
+            Request
+        }
+        pub fn head(&self, _url: &str) -> Request {
+            Request
+        }
+    }
+}
+
 /// MinecraftServicesEnvironment.PROD.
 pub const DEFAULT_DISCOVERY: &str = "https://discovery.minecraftservices.com/minecraft/client";
 /// A session file older than this is refused: it can't be replayed later.
@@ -328,6 +403,27 @@ impl SharedAgent {
 pub(crate) fn agent() -> ureq::Agent {
     static AGENT: SharedAgent = SharedAgent::new();
     AGENT.get(&format!("Horizon/{}", horizon_core::release::VERSION), 8)
+}
+
+/// wasm32 has no agent: every HTTP path returns before a request, and the shared
+/// download path only needs the type so it compiles.
+#[cfg(target_arch = "wasm32")]
+pub(crate) struct SharedAgent;
+
+#[cfg(target_arch = "wasm32")]
+impl SharedAgent {
+    pub(crate) const fn new() -> Self {
+        Self
+    }
+    pub(crate) fn get(&self, _user_agent: &str, _idle: usize) -> ureq::Agent {
+        ureq::Agent
+    }
+}
+
+/// wasm32 stand-in for [`agent`]; the callers return before using it.
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn agent() -> ureq::Agent {
+    ureq::Agent
 }
 
 /// Held while [`warm_session`] opens the session service's connection, so the

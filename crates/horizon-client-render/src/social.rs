@@ -19,7 +19,7 @@ mod list_updates;
 mod manager;
 mod model;
 mod presence;
-mod service;
+pub(crate) mod service;
 
 pub use blocklist::cached_player_blocked;
 use list_updates::Handler;
@@ -41,7 +41,6 @@ pub use presence::{
     SharePresence, latest_presence, send_offline_presence, set_presence_status, set_share_presence,
     tick, try_update_presence,
 };
-#[cfg(not(target_arch = "wasm32"))]
 use service::Service;
 use std::sync::{Arc, Mutex, OnceLock};
 

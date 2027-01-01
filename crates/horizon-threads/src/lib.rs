@@ -21,6 +21,13 @@ pub mod file_change;
 pub mod file_publish;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod heap_census;
+#[cfg(target_arch = "wasm32")]
+pub mod heap_census {
+    /// The census is native-only: wasm32 has no allocation hooks, so the handle is a
+    /// unit and span guards keep their field type.
+    #[derive(Clone, Copy, Debug)]
+    pub struct Tag;
+}
 /// Which heap, that is which thread, holds the memory: measuring only (#19332).
 #[cfg(not(target_arch = "wasm32"))]
 pub mod heap_owner;
@@ -871,7 +878,7 @@ pub fn heap_tag(name: &'static str) -> Option<heap_census::Tag> {
 }
 #[cfg(target_arch = "wasm32")]
 #[inline]
-pub fn heap_tag(_name: &'static str) -> Option<()> {
+pub fn heap_tag(_name: &'static str) -> Option<heap_census::Tag> {
     None
 }
 
