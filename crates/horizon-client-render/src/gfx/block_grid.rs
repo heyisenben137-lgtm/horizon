@@ -58,6 +58,11 @@ pub fn material(layers: impl IntoIterator<Item = u32>, materials: &[(u32, u32)])
 /// Each block state's `word`, by state id: what the game hands the grid (`set_words`).
 pub type Words = Arc<[u32]>;
 
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for BlockGrid {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for BlockGrid {}
+
 pub struct BlockGrid {
     size: [u32; 3],
     pub texture: wgpu::Texture,

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Horizon</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+      #c { display: block; width: 100vw; height: 100vh; width: 100dvh; height: 100dvh; }
+      #loading {
+        position: fixed; inset: 0; display: grid; place-items: center;
+        color: #fff; font: 16px system-ui, sans-serif; background: #000;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <div id="loading">Loading…</div>
+    <script type="module">
+      // wasm-pack build --target web produces ./pkg/<name>.js + <name>.wasm.
+      // Adjust the module name if the crate exports a different JS glue entry.
+      const MODULE = "./pkg/horizon_client.js";
+      const loading = document.getElementById("loading");
+
+      try {
+        const mod = await import(MODULE);
+        if (typeof mod.default !== "function") {
+          throw new Error("module has no default init export");
+        }
+        // If the glue exposes an explicit init(path), use it; otherwise default path.
+        const instance =
+          mod.init instanceof Function
+            ? await mod.init(new URL("./pkg/horizon_client.wasm", import.meta.url))
+            : await mod.default();
+        if (instance?.canvas) {
+          instance.canvas.addEventListener("webglcontextlost", (e) => e.preventDefault());
+        }
+        loading.remove();
+      } catch (err) {
+        console.error(err);
+        loading.textContent = "Failed to start: " + err;
+      }
+    </script>
+  </body>
+</html>

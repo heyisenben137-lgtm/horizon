@@ -219,6 +219,11 @@ const ARENA_LABEL: &str = "Section buffer arena";
 
 /// Terrain vertices in pages of at most `page_limit` vertices (devices cap
 /// buffer sizes): a section's vertices sit in one page.
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for Arena {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for Arena {}
+
 pub struct Arena {
     pages: Vec<Option<Page>>,
     stride: u64,
