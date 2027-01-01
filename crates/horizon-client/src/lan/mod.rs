@@ -272,8 +272,7 @@ mod io_pool {
     /// or written (`Lan` never accepts a connection on this target).
     pub(super) fn adopt(
         _socket: Socket,
-        _reader: ConnReader,
-        _writer: ConnWriter,
+        (_reader, _writer): (ConnReader, ConnWriter),
         outbox: Arc<Outbox>,
         _session: Box<dyn Session>,
         _timeout: Duration,
