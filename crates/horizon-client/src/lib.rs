@@ -35,6 +35,13 @@ pub use game::mob_tick_bench;
 #[cfg(feature = "structures-reach-bench")]
 #[doc(hidden)]
 pub use game::structures_bench;
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen(start)]
+pub fn wasm_main() {
+    console_error_panic_hook::set_once();
+    wasm_bindgen::prelude::log::console_error!("Horizon wasm entry started");
+}
+
 pub mod orb_limits;
 pub mod server_impulse;
 
