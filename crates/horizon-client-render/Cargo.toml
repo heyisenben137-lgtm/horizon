@@ -68,7 +68,7 @@ sha2 = "0.10.9"
 smallvec = { version = "1", features = ["const_new"] }
 symphonia = { version = "0.5", default-features = false, features = ["ogg", "vorbis"] }
 unicode-bidi = "0.3.18"
-wgpu = { version = "31.0.1", default-features = false, features = ["std", "vulkan", "metal", "wgsl", "naga-ir", "webgpu", "webgl"] }
+wgpu = { version = "31.0.1", default-features = false, features = ["std", "vulkan", "metal", "wgsl", "naga-ir", "webgpu", "webgl", "fragile-send-sync-non-atomic-wasm"] }
 zip = { version = "9.1.3", default-features = false, features = ["deflate"] }
 
 [target.'cfg(not(target_os = "ios"))'.dependencies]

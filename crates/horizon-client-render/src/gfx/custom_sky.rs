@@ -44,6 +44,11 @@ struct Vertex {
     cell: [f32; 4],
 }
 
+#[cfg(target_arch = "wasm32")]
+unsafe impl Send for CustomSky {}
+#[cfg(target_arch = "wasm32")]
+unsafe impl Sync for CustomSky {}
+
 pub(super) struct CustomSky {
     pipelines: Vec<wgpu::RenderPipeline>,
     /// HORIZON_HDR_DEBUG on the float frame: the layers' light turns grey, as the sky's does.

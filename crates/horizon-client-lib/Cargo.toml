@@ -63,7 +63,7 @@ horizon-narrator = { path = "../horizon-narrator" }
 # Keep `horizon-mod-package` features aligned with `horizon-client` so alternating client and
 # client-lib builds/tests unify the same dependency set and reuse compiled artifacts.
 horizon-mod-package = { path = "../horizon-mod-package", default-features = false, features = ["index", "junction", "runtime-process"] }
-wgpu = { version = "31.0.1", default-features = false, features = ["std", "vulkan", "metal", "wgsl", "naga-ir", "webgpu", "webgl"] }
+wgpu = { version = "31.0.1", default-features = false, features = ["std", "vulkan", "metal", "wgsl", "naga-ir", "webgpu", "webgl", "fragile-send-sync-non-atomic-wasm"] }
 pollster = "0.4"
 bytemuck = { version = "1.24", features = ["derive"] }
 glam = "0.30"

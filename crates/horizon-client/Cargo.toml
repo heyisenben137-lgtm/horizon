@@ -67,7 +67,7 @@ horizon-mod-package = { path = "../horizon-mod-package", default-features = fals
 # The F3 debug overlay and performance captures: pulls rustix/errno via build deps, gated out on wasm32.
 horizon-client-debug = { path = "../horizon-client-debug" }
 horizon-client-perf = { path = "../horizon-client-perf" }
-wgpu = { version = "31.0.1", default-features = false, features = ["std", "vulkan", "metal", "wgsl", "naga-ir", "webgpu", "webgl"] }
+wgpu = { version = "31.0.1", default-features = false, features = ["std", "vulkan", "metal", "wgsl", "naga-ir", "webgpu", "webgl", "fragile-send-sync-non-atomic-wasm"] }
 pollster = "0.4"
 bytemuck = { version = "1.24", features = ["derive"] }
 glam = "0.30"
