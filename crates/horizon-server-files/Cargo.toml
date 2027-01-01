@@ -17,15 +17,15 @@ getrandom = { version = "0.3", features = ["wasm_js"] }
 # Online mode: finding accounts by name (the services' profiles endpoint).
 # Secure chat: the services' public keys arrive base64-encoded.
 base64 = "0.22"
-# Online-mode account lookup and secure chat (rustls→ring): only on native targets.
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-ureq = { version = "2", default-features = false, features = ["tls"] }
 # Dates in the machine's time zone, as vanilla's SimpleDateFormats and Calendar (local_zone.rs).
 chrono = { version = "0.4.42", default-features = false, features = ["clock", "std"] }
 # Whether that zone is UTC itself, which Java names `UTC` rather than `GMT`.
 iana-time-zone = "0.1"
 # `[mod_http]`: a mod's request URL is parsed the way the HTTP client parses it.
 url = "2"
+# Online-mode account lookup and secure chat (rustls→ring): only on native targets.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+ureq = { version = "2", default-features = false, features = ["tls"] }
 
 [dev-dependencies]
 toml = "1.1"

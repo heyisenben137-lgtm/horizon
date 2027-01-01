@@ -42,9 +42,12 @@ pub fn attempt_counters(publish: bool) {
     if !crate::spans::enabled() {
         return;
     }
-    let counts = ATTEMPT_COUNTS.with(|c| c.replace([0; 2]));
     if publish {
+        #[cfg(not(target_arch = "wasm32"))]
+        let counts = ATTEMPT_COUNTS.with(|c| c.replace([0; 2]));
+        #[cfg(not(target_arch = "wasm32"))]
         horizon_perf_format::counter("natural_spawning.attempts", &[]).add(counts[0]);
+        #[cfg(not(target_arch = "wasm32"))]
         horizon_perf_format::counter("natural_spawning.spawns", &[]).add(counts[1]);
     }
 }

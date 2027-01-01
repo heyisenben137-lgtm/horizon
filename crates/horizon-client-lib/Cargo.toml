@@ -93,6 +93,8 @@ horizon-bench = { path = "../horizon-bench" }
 horizon-system = { path = "../horizon-system" }
 crc32fast = "1"
 zip = { version = "9.1.3", default-features = false, features = ["deflate"] }
+# server.properties, eula.txt and the user lists, shared with horizon-server (pulled rustls→ring).
+horizon-server-files = { path = "../horizon-server-files" }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # HTTPS to the Minecraft services (online-mode session join).
@@ -110,8 +112,6 @@ socket2 = { version = "0.6.7", features = ["all"] }
 horizon-client-debug = { path = "../horizon-client-debug" }
 # Performance captures and health recording: pulls rustix/errno via build deps, gated out on wasm32.
 horizon-client-perf = { path = "../horizon-client-perf" }
-# server.properties, eula.txt and the user lists, shared with horizon-server (pulled rustls→ring).
-horizon-server-files = { path = "../horizon-server-files" }
 # The .hzperf capture format and writer (docs/perf-platform.md): pulls rustix/errno via build deps,
 # gated out on wasm32.
 horizon-perf-format = { path = "../horizon-perf-format" }

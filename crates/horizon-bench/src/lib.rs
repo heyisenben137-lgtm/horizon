@@ -22,6 +22,24 @@ pub use hardware::{Display, Gpu, Hardware};
 #[cfg(not(target_arch = "wasm32"))]
 pub use horizon_system::{cpu_seconds, load_average, rss_bytes};
 
+#[cfg(target_arch = "wasm32")]
+/// No process statistics on wasm32: the browser owns the process.
+pub fn rss_bytes(_pid: u32) -> Option<u64> {
+    None
+}
+
+#[cfg(target_arch = "wasm32")]
+/// No load average on wasm32: the browser owns the machine.
+pub fn load_average() -> Option<f64> {
+    None
+}
+
+#[cfg(target_arch = "wasm32")]
+/// No power source on wasm32: the browser owns the machine.
+pub fn power_source() -> Option<&'static str> {
+    None
+}
+
 pub const FORMAT: &str = "horizon-benchmark-report";
 pub const VERSION: u32 = 1;
 

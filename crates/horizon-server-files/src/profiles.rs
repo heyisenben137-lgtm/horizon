@@ -70,16 +70,19 @@ impl fmt::Display for NoAnswer {
 
 /// find_by_name, telling an account that doesn't exist (`Ok(None)`: the endpoint's 404, or 204)
 /// from services that didn't answer (`Err`).
+#[cfg(not(target_arch = "wasm32"))]
 pub fn look_up_by_name(discovery: &str, name: &str) -> Result<Option<NameAndId>, NoAnswer> {
     NameLookup::discover(discovery)?.find(name)
 }
 
 /// A single batch of names uses one discovered endpoint.
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) struct NameLookup {
     agent: ureq::Agent,
     uri: String,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl NameLookup {
     pub(crate) fn discover(discovery: &str) -> Result<Self, NoAnswer> {
         let agent = ureq::AgentBuilder::new()
@@ -99,6 +102,7 @@ impl NameLookup {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn get(agent: &ureq::Agent, url: &str) -> Result<Option<String>, NoAnswer> {
     match agent.get(url).call() {
         Ok(answer) if answer.status() == 204 => Ok(None),
@@ -120,6 +124,7 @@ pub const LOOKUP_RETRY_DELAY: Duration = Duration::from_millis(750);
 /// look_up_by_name, tried again like vanilla's bulk lookup when the services don't answer. For
 /// Horizon's own tools (`horizon-server init`, list edits on a stopped server), which run once and
 /// can't ask again later; the game's commands keep vanilla's single try.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn look_up_by_name_patiently(
     discovery: &str,
     name: &str,
@@ -139,6 +144,7 @@ pub fn look_up_by_name_patiently(
 
 /// Finding a player by id on the session service, as the management protocol does for a player given by
 /// id that the user cache doesn't know: the `session` / `getProfileById` endpoint, or None.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn find_by_id(discovery: &str, id: u128) -> Option<NameAndId> {
     let agent = ureq::AgentBuilder::new()
         .timeout(Duration::from_secs(15))
@@ -173,6 +179,7 @@ pub struct ServicesKeySets {
 /// profile-key keys (`playerCertificateKeys`, ServicesKeyType.PROFILE_KEY)
 /// sign the players' chat keys; secure chat checks them. The error is the
 /// line vanilla logs, after which it has no keys.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn fetch_services_key_sets(discovery: &str) -> Result<ServicesKeySets, &'static str> {
     const FAILED: &str = "Failed to request Minecraft Services public key";
     let agent = ureq::AgentBuilder::new()
@@ -185,6 +192,32 @@ pub fn fetch_services_key_sets(discovery: &str) -> Result<ServicesKeySets, &'sta
         .ok_or(FAILED)?;
     let url = endpoint(&doc, "authentication", "getPublicKeys").ok_or(FAILED)?;
     services_key_sets(&get(&url).ok_or(FAILED)?)
+}
+
+#[cfg(target_arch = "wasm32")]
+/// No account lookups on wasm32: the browser owns the network, so the
+/// dedicated server's profile resolution is native-only.
+pub fn look_up_by_name(_discovery: &str, _name: &str) -> Result<Option<NameAndId>, NoAnswer> {
+    Err(NoAnswer::Unreachable)
+}
+
+#[cfg(target_arch = "wasm32")]
+pub fn look_up_by_name_patiently(
+    discovery: &str,
+    name: &str,
+    _delay: Duration,
+) -> Result<Option<NameAndId>, NoAnswer> {
+    look_up_by_name(discovery, name)
+}
+
+#[cfg(target_arch = "wasm32")]
+pub fn find_by_id(_discovery: &str, _id: u128) -> Option<NameAndId> {
+    None
+}
+
+#[cfg(target_arch = "wasm32")]
+pub fn fetch_services_key_sets(_discovery: &str) -> Result<ServicesKeySets, &'static str> {
+    Err("Failed to request Minecraft Services public key")
 }
 
 /// [`fetch_services_key_sets`]' player-certificate keys, which secure chat
@@ -254,7 +287,7 @@ pub fn found(answer: &str, name: &str) -> Option<NameAndId> {
     })
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use super::*;
 

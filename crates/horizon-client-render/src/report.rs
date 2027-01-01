@@ -9,8 +9,9 @@
 //! `ByteBuffer`s base64 (`ByteBufferTypeAdapter`). The screens that collect
 //! the evidence and call `send_report` are a later part, as in vanilla where
 //! they live outside authlib.
-//! Not available on wasm32: no ureq/TcpStream on that target.
-#![cfg(not(target_arch = "wasm32"))]
+//! Not available on wasm32: no ureq/TcpStream on that target. The wire
+//! types and the pure limits are compiled there; only the network POST is
+//! stubbed out.
 use crate::auth;
 use serde::Serialize;
 use std::time::Duration;
@@ -230,6 +231,7 @@ pub fn send_report(request: &AbuseReportRequest) -> Result<(), String> {
 /// like acceptance while the report body never reached the service. Only a
 /// 2xx from the endpoint counts. The agent carries `auth::agent`'s timeout
 /// and user agent with its own redirect count.
+#[cfg(not(target_arch = "wasm32"))]
 fn submit_report(url: &str, bearer: &str, body: &str) -> Result<(), String> {
     static AGENT: std::sync::LazyLock<ureq::Agent> = std::sync::LazyLock::new(|| {
         ureq::AgentBuilder::new()
@@ -267,6 +269,11 @@ fn submit_report(url: &str, bearer: &str, body: &str) -> Result<(), String> {
         }
         Err(ureq::Error::Transport(e)) => Err(format!("the report service: {e}")),
     }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn submit_report(_url: &str, _bearer: &str, _body: &str) -> Result<(), String> {
+    Err("reporting is unavailable on wasm32".into())
 }
 
 #[cfg(test)]

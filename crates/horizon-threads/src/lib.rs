@@ -1,7 +1,6 @@
 //! Scheduling hints for the game's threads and its allocator: the few OS calls
 //! that the other crates, which forbid unsafe code, can't make themselves.
 
-#[cfg(not(target_arch = "wasm32"))]
 pub mod alloc_count;
 #[cfg(feature = "test-allocation-probe")]
 pub mod allocation_probe;
