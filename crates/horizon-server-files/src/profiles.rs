@@ -102,6 +102,23 @@ impl NameLookup {
     }
 }
 
+#[cfg(target_arch = "wasm32")]
+/// No profile lookups on wasm32: the browser owns the network, so the
+/// dedicated server's profile resolution is native-only. Old user conversion
+/// fails loudly instead of resolving accounts it cannot reach.
+pub(crate) struct NameLookup;
+
+#[cfg(target_arch = "wasm32")]
+impl NameLookup {
+    pub(crate) fn discover(_discovery: &str) -> Result<Self, NoAnswer> {
+        Err(NoAnswer::Unreachable)
+    }
+
+    pub(crate) fn find(&self, _name: &str) -> Result<Option<NameAndId>, NoAnswer> {
+        Ok(None)
+    }
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 fn get(agent: &ureq::Agent, url: &str) -> Result<Option<String>, NoAnswer> {
     match agent.get(url).call() {
