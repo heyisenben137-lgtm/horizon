@@ -59,3 +59,6 @@ mod test_cwd_isolation {
         );
     }
 }
+
+pub use horizon_client_debug::*;
+pub use horizon_client_perf::*;
