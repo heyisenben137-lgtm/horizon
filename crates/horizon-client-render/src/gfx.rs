@@ -2015,9 +2015,12 @@ impl Renderer {
             return Err("the graphics device was lost".into());
         }
         // Background sessions should leave Metal's shader compiler at its normal concurrency.
+        #[cfg(not(target_arch = "wasm32"))]
         let _compiling = target
             .native()
             .map(|_| horizon_hdr::CompileOnAllCores::new(&device));
+        #[cfg(target_arch = "wasm32")]
+        let _compiling = target.native().map(|_| {});
         // The shared atlas is laid out for this device's texture limit from
         // now on, noted before the adapter wait below wakes a load beside
         // this renderer, so that load reads it.

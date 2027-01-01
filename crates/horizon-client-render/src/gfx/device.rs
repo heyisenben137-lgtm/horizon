@@ -237,7 +237,14 @@ pub(super) fn swapchain_route(
     backend: wgpu::Backend,
 ) -> Option<&'static str> {
     let kind = if backend == wgpu::Backend::Vulkan {
-        horizon_hdr::vulkan_interop::instance_swapchain_kind(instance)?
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            horizon_hdr::vulkan_interop::instance_swapchain_kind(instance)?
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            wgpu::VulkanSwapchainKind::Native
+        }
     } else {
         wgpu::VulkanSwapchainKind::Native
     };
@@ -800,14 +807,17 @@ async fn open_backend(
     .then(crate::render_slots::vulkan_device::collect_once);
     let open = |dx12_compiler| {
         let desc = instance_descriptor(backends, window, allow_nonconformant, dx12_compiler);
-        if let Some(req) = vulkan_req
-            && !req.instance_extensions().is_empty()
-            && let Some(instance) = horizon_hdr::vulkan_interop::create_vulkan_instance(
-                &desc,
-                req.instance_extensions(),
-            )
+        #[cfg(not(target_arch = "wasm32"))]
         {
-            return instance;
+            if let Some(req) = vulkan_req
+                && !req.instance_extensions().is_empty()
+                && let Some(instance) = horizon_hdr::vulkan_interop::create_vulkan_instance(
+                    &desc,
+                    req.instance_extensions(),
+                )
+            {
+                return instance;
+            }
         }
         wgpu::Instance::new(desc)
     };
@@ -1012,6 +1022,7 @@ async fn surface_and_adapter(
     } else {
         None
     };
+    #[cfg(not(target_arch = "wasm32"))]
     if let Some(picker) = adapter_picker
         && let Some(raw_inst) = horizon_hdr::vulkan_interop::instance_raw_handle(instance)
         && let Some(target_phys) = picker(raw_inst)

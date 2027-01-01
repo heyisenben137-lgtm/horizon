@@ -1269,6 +1269,7 @@ impl TrueType {
 /// leaving the shared cache unpopulated for a later retry), and
 /// [`HexLoad::Complete`] when `hex_file` is omitted or every `.hex` member is
 /// read cleanly.
+#[cfg(not(target_arch = "wasm32"))]
 fn load_hex(source: &ResourceSource, key: &UnihexKey) -> HexLoad {
     let Some(path) = key.path.as_deref() else {
         return HexLoad::Complete(HexTable::empty());
@@ -1356,6 +1357,11 @@ fn load_hex(source: &ResourceSource, key: &UnihexKey) -> HexLoad {
         HexLoad::Partial(table)
     }
 }
+#[cfg(target_arch = "wasm32")]
+fn load_hex(_source: &ResourceSource, _key: &UnihexKey) -> HexLoad {
+    HexLoad::Failed
+}
+
 fn ensure_unihex<'a>(
     source: &ResourceSource,
     lazy: &mut Option<Box<UnihexKey>>,
