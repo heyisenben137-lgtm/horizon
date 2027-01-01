@@ -19,22 +19,24 @@ jobs:
             rustup target add wasm32-unknown-unknown
             which wasm-pack || curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
       - run:
-          name: Fast cargo check (wasm32)
+          name: Check and Build WASM
           command: |
-            cargo check -p horizon-client --lib --target wasm32-unknown-unknown --no-default-features
-      - run:
-          name: Build WASM package (dev fast mode)
-          command: |
-            wasm-pack build crates/horizon-client --dev --target web --out-dir ../../web/pkg -- --no-default-features
+            set -o pipefail
+            if cargo check -p horizon-client --lib --target wasm32-unknown-unknown --no-default-features 2>&1 | tee build.log; then
+              wasm-pack build crates/horizon-client --dev --target web --out-dir ../../web/pkg -- --no-default-features
+              cd web && zip -r ../horizon-web.zip .
+            else
+              grep -B 1 -A 4 "error\[E" build.log | head -n 80 > errors.txt || tail -n 80 build.log > errors.txt
+              exit 1
+            fi
       - save_cache:
           key: cargo-wasm-v1-{{ checksum "Cargo.toml" }}-{{ .Revision }}
           paths:
             - ~/.cargo
             - target
-      - run:
-          name: Zip web bundle
-          command: |
-            cd web && zip -r ../horizon-web.zip .
+      - store_artifacts:
+          path: errors.txt
+          destination: errors.txt
       - store_artifacts:
           path: horizon-web.zip
           destination: horizon-web.zip
