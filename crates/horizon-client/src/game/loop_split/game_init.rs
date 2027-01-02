@@ -911,6 +911,7 @@ pub(crate) fn run_with(
     options.mods.startup_packages = Some(Arc::new(packages));
     // `convert --server` takes the dedicated server's mod side but runs no server: no EULA or
     // server.properties step.
+    #[cfg(not(target_arch = "wasm32"))]
     if options.execution_role == execution_role::ExecutionRole::DedicatedServer
         && options.convert.is_none()
         && !dedicated::preflight(&mut options)?
@@ -947,7 +948,10 @@ pub(crate) fn run_with(
     let ring_only = options.spikes.is_none()
         && options.execution_role == execution_role::ExecutionRole::DedicatedServer;
     if ring_only {
-        options.spikes = Some(dedicated::SLOW_TICK_MS);
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            options.spikes = Some(dedicated::SLOW_TICK_MS);
+        }
     }
     tick_profile::want_spans(
         tick_profile::SPANS_SPIKES,
@@ -1136,6 +1140,7 @@ pub(crate) fn run_with(
     if options.execution_role.is_dedicated_server()
         && let Some(dir) = world.as_deref()
     {
+        #[cfg(not(target_arch = "wasm32"))]
         dedicated::preload_provenance(std::path::Path::new(dir));
     }
     let prepared = selected_root.prepared().to_path_buf();

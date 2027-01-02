@@ -68,11 +68,25 @@ pub fn prepare() -> Startup {
     horizon_mod_package::holder::enter();
     game::exit_if_supervisor_is_gone();
     let result: crate::Result<_> = (|| {
-        let mut command = std::process::Command::new(std::env::current_exe()?);
-        command.args(args()); // ios: the host's command line
-        let launch = LaunchArguments::for_command(&command)?;
-        let options = game::Options::validate(launch.clone())?;
-        Ok((launch, options))
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let mut command = std::process::Command::new(std::env::current_exe()?);
+            command.args(args()); // ios: the host's command line
+            let launch = LaunchArguments::for_command(&command)?;
+            let options = game::Options::validate(launch.clone())?;
+            return Ok((launch, options));
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let launch = LaunchArguments::parse(
+                args().into_iter().map(|s| s.to_string_lossy().into_owned()),
+                std::path::Path::new("/"),
+                std::path::Path::new("/"),
+                None,
+            )?;
+            let options = game::Options::validate(launch.clone())?;
+            Ok((launch, options))
+        }
     })();
     let (launch, options) = result.unwrap_or_else(|error| {
         eprintln!("Horizon: {error}");
@@ -308,7 +322,10 @@ pub fn start<G>(
     raise_open_file_limit();
     if let Err(error) = game::run_with(options, native, packages) {
         // A bad command line is the caller's mistake, not a crash: no report.
+        #[cfg(not(target_arch = "wasm32"))]
         let missing_mods = game::dedicated::is_missing_mods_refusal(error.as_ref());
+        #[cfg(target_arch = "wasm32")]
+        let missing_mods = false;
         let usage = error.is::<game::UsageError>() || missing_mods;
         if is_convert {
             eprintln!("Horizon: {error}");

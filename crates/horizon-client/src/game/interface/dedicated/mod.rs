@@ -1,3 +1,4 @@
+// game-module-cfg: not(target_arch = "wasm32")
 // game-module-visibility: pub(crate)
 //! The dedicated server (net.minecraft.server.Main and DedicatedServer):
 //! `horizon-client --dedicated [--nogui] [--port N] [--world NAME]
