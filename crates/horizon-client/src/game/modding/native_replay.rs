@@ -1,3 +1,4 @@
+// game-module-cfg: not(target_arch = "wasm32")
 //! A client mod reading and driving the platform's replay playback (#19247), with markers
 //! and owned archive data (#19246). Opening reads the recording off the game's thread
 //! and installs it at a frame's end; close and seek leave a world or apply the recording's

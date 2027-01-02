@@ -1,3 +1,4 @@
+// game-module-cfg: not(target_arch = "wasm32")
 //! A client mod listing the saved recordings and opening their folder (#19245), by the ids
 //! `replay_open` takes.
 use super::Game;

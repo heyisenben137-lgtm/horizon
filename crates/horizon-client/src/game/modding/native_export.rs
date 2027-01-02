@@ -1,3 +1,4 @@
+// game-module-cfg: not(target_arch = "wasm32")
 //! The mod API queues captures for the fixed-clock exporter between callbacks.
 
 use super::{ClientQuit, Game, Screen, export::Session, native_replay::ReplayScope};

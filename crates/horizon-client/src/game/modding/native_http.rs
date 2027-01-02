@@ -1,3 +1,4 @@
+// game-module-cfg: not(target_arch = "wasm32")
 //! `http_get`: a server mod's HTTP GET, run on a thread of its own and answered through the `http_response` hook
 //! at the start of a later server tick, so the tick never waits for the network. What a mod may reach is the
 //! server admin's `[mod_http]` table in `server.toml` (`horizon_server_files::mod_http`) together with the `[native]

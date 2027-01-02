@@ -300,8 +300,9 @@ impl Session {
 
 /// The game's resident memory: the peak on Linux, what it uses now elsewhere.
 fn peak_ram_mb() -> u32 {
-    let kib = if cfg!(target_os = "linux") {
-        std::fs::read_to_string("/proc/self/status")
+    #[cfg(target_os = "linux")]
+    {
+        let kib = std::fs::read_to_string("/proc/self/status")
             .ok()
             .and_then(|t| {
                 t.lines()
@@ -310,9 +311,12 @@ fn peak_ram_mb() -> u32 {
                     .nth(1)?
                     .parse::<u64>()
                     .ok()
-            })
-    } else if cfg!(target_os = "macos") {
-        std::process::Command::new("ps")
+            });
+        return kib.map_or(0, |k| (k / 1024) as u32);
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let kib = std::process::Command::new("ps")
             .args(["-o", "rss=", "-p", &std::process::id().to_string()])
             .output()
             .ok()
@@ -321,11 +325,13 @@ fn peak_ram_mb() -> u32 {
                     .trim()
                     .parse::<u64>()
                     .ok()
-            })
-    } else {
-        None
-    };
-    kib.map_or(0, |k| (k / 1024) as u32)
+            });
+        return kib.map_or(0, |k| (k / 1024) as u32);
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    {
+        0
+    }
 }
 
 #[cfg(test)]
